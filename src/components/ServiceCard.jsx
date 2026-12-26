@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { Heart } from 'lucide-react';
+import { Heart, MessageCircle, Eye } from 'lucide-react';
 import { useFavorites } from '../context/FavoritesContext';
-import { ASSET_BASE_URL } from '../config';
 import { useSettings } from '../context/SettingsContext';
 import ItemDetailModal from './ItemDetailModal';
+import { FALLBACK_IMAGE, getItemImage, openWhatsApp } from '../lib/item';
 import '../styles/ServiceCard.css';
 
 const ServiceCard = ({ service }) => {
@@ -11,97 +11,85 @@ const ServiceCard = ({ service }) => {
   const { settings } = useSettings();
   const [showModal, setShowModal] = useState(false);
 
-  const { id, name, category, description, imageUrl } = service;
-
-  const getServiceImage = () => {
-    if (service.imageBase64) return service.imageBase64;
-    if (!imageUrl) return 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?q=80&w=600&auto=format&fit=crop';
-    if (imageUrl.startsWith('http')) return imageUrl;
-    return `${ASSET_BASE_URL}${imageUrl}`;
-  };
-
-  const handleContactUs = () => {
-    const rawWhatsApp = settings.whatsapp || '1234567890';
-    const message = `Hello,
-
-I would like to request the following service:
-
-Service Name: ${name}
-Category: ${category}
-
-Description:
-${description}
-
-Thank you.`;
-
-    const encodedMessage = encodeURIComponent(message);
-    
-    let whatsappUrl;
-    if (rawWhatsApp.startsWith('http')) {
-      whatsappUrl = rawWhatsApp.includes('?') ? `${rawWhatsApp}&text=${encodedMessage}` : `${rawWhatsApp}?text=${encodedMessage}`;
-    } else {
-      const cleanNumber = rawWhatsApp.replace(/\D/g, '');
-      whatsappUrl = `https://wa.me/${cleanNumber}?text=${encodedMessage}`;
-    }
-    
-    window.open(whatsappUrl, '_blank');
-  };
-
+  const { id, name, description } = service;
   const favorited = isFavorite(id);
+
+  const openDetails = () => setShowModal(true);
+
+  const handleEnquire = () => {
+    openWhatsApp(
+      settings.whatsapp,
+      `Hello,\n\nI would like to request the following service:\n\nService: ${name}\n\nDescription:\n${description}\n\nThank you.`
+    );
+  };
 
   return (
     <>
-      <div className="service-card glass-card animate-fade-in">
-        {/* Category Badge */}
-        <span className="service-badge">{category}</span>
-
-        {/* Service Image */}
-        <div className="service-image-wrapper" onClick={() => setShowModal(true)} style={{ cursor: 'pointer' }}>
-          <img 
-            src={getServiceImage()} 
-            alt={name} 
+      <article className="item-card">
+        <div
+          className="item-media"
+          onClick={openDetails}
+          role="button"
+          tabIndex={0}
+          aria-label={`View details for ${name}`}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openDetails();
+            }
+          }}
+        >
+          <img
+            src={getItemImage(service)}
+            alt={name}
+            loading="lazy"
+            decoding="async"
             onError={(e) => {
-              e.target.onerror = null;
-              e.target.src = 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?q=80&w=600&auto=format&fit=crop';
-            }} 
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = FALLBACK_IMAGE;
+            }}
           />
-          
-          {/* Top Favorite Action */}
-          <div className="card-top-actions">
-            <button 
-              className={`favorite-btn ${favorited ? 'favorited' : ''}`} 
-              onClick={(e) => {
-                e.stopPropagation();
-                toggleFavorite(service);
-              }}
-              title={favorited ? 'Remove from Favorites' : 'Add to Favorites'}
-            >
-              <Heart size={18} fill={favorited ? '#ef4444' : 'none'} />
+          <span className="item-chip">{service.category || 'Service'}</span>
+          <button
+            type="button"
+            className={`fav-btn${favorited ? ' is-active' : ''}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleFavorite(service);
+            }}
+            aria-label={favorited ? `Remove ${name} from favorites` : `Save ${name} to favorites`}
+            aria-pressed={favorited}
+            title={favorited ? 'Remove from favorites' : 'Save to favorites'}
+          >
+            <Heart size={17} fill={favorited ? 'currentColor' : 'none'} strokeWidth={2.2} />
+          </button>
+          <span className="item-view">
+            <Eye size={15} />
+            Quick view
+          </span>
+        </div>
+
+        <div className="item-body">
+          <h3 className="item-title">
+            <button type="button" onClick={openDetails}>{name}</button>
+          </h3>
+          <p className="item-desc">{description}</p>
+
+          <div className="item-foot">
+            <span className="item-note">Tailored quote</span>
+            <button type="button" className="item-cta" onClick={handleEnquire}>
+              <MessageCircle size={16} />
+              Enquire
             </button>
           </div>
         </div>
-
-        {/* Service Details */}
-        <div className="service-details">
-          <h3 className="service-title" onClick={() => setShowModal(true)} style={{ cursor: 'pointer' }}>{name}</h3>
-          <p className="service-description">{description}</p>
-          
-          <div className="service-footer">
-            <div className="service-actions" style={{ width: '100%' }}>
-              {/* Contact Us Button */}
-              <button className="buy-now-btn" onClick={handleContactUs} style={{ width: '100%', justifyContent: 'center' }}>
-                <span>Contact Us</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+      </article>
 
       {showModal && (
-        <ItemDetailModal 
-          item={service} 
-          isProduct={false} 
-          onClose={() => setShowModal(false)} 
+        <ItemDetailModal
+          item={service}
+          isProduct={false}
+          onClose={() => setShowModal(false)}
         />
       )}
     </>

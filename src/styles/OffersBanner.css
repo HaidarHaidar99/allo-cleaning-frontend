@@ -1,71 +1,76 @@
-/* Offers Banner Overlaying Top of Hero Image */
+/* Announcement pill used at the top of the hero */
 
 .offers-banner {
-  position: absolute;
-  top: 80px; /* Below the navbar (hero has margin-top:-80px and padding-top:80px) */
-  left: 0;
-  right: 0;
-  width: 100%;
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-  padding: 10px 20px;
-  text-align: center;
-  z-index: 10;
-  overflow: hidden;
-  transition: var(--transition-fast);
-}
-
-body.dark-theme .offers-banner {
-  background: rgba(30, 41, 59, 0.92);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.offers-banner-container {
-  max-width: var(--max-width);
-  margin: 0 auto;
-  display: flex;
-  justify-content: center;
+  display: inline-flex;
   align-items: center;
-  min-height: 22px;
+  gap: 9px;
+  max-width: 100%;
+  padding: 7px 16px 7px 7px;
+  border-radius: var(--r-pill);
+  background: rgba(216, 243, 107, 0.92);
+  color: var(--lime-ink);
+  box-shadow: 0 14px 30px -16px rgba(120, 150, 20, 0.7);
+  font-weight: 700;
 }
 
-.offer-content {
-  display: flex;
+.offers-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: opacity 0.3s ease, transform 0.3s ease;
+  background: var(--lime-ink);
+  color: var(--lime);
+  flex-shrink: 0;
 }
 
-.offer-content.fade-in {
+.offer-text {
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.35;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.offer-text.is-visible {
   opacity: 1;
   transform: translateY(0);
 }
 
-.offer-content.fade-out {
+.offer-text.is-hidden {
   opacity: 0;
-  transform: translateY(-8px);
+  transform: translateY(-6px);
 }
 
-.offer-text {
-  color: #0f172a;
-  font-size: 0.9rem;
-  font-weight: 600;
-  letter-spacing: 0.2px;
-  font-family: 'Inter', sans-serif;
+.offers-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 4px;
+  flex-shrink: 0;
 }
 
-body.dark-theme .offer-text {
-  color: #f8fafc;
+.offers-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(31, 58, 5, 0.28);
+  transition: all 0.25s ease;
 }
 
-@media (max-width: 600px) {
+.offers-dots i.is-active {
+  width: 14px;
+  border-radius: 999px;
+  background: var(--lime-ink);
+}
+
+@media (max-width: 640px) {
   .offers-banner {
-    padding: 8px 12px;
+    padding: 6px 13px 6px 6px;
   }
-  
+
   .offer-text {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
   }
 }

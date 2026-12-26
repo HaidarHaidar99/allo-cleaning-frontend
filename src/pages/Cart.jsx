@@ -1,149 +1,211 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
-import { Trash2, ShoppingCart, Send, ArrowRight, ArrowLeft } from 'lucide-react';
-import { ASSET_BASE_URL } from '../config';
 import { useSettings } from '../context/SettingsContext';
+import { Trash2, ShoppingBag, MessageCircle, ArrowLeft, ShieldCheck, Sparkles, PackagePlus, Send, CalendarCheck } from 'lucide-react';
+import { FALLBACK_IMAGE, formatPrice, getItemImage, getWhatsAppUrl, hasPrice } from '../lib/item';
 import '../styles/Cart.css';
+
+const STEPS = [
+  {
+    icon: <PackagePlus size={20} />,
+    title: 'Pick what you need',
+    text: 'Add products to your cart, or simply remember the services you like.',
+  },
+  {
+    icon: <Send size={20} />,
+    title: 'Send it on WhatsApp',
+    text: 'Your list opens in a ready-made message — one tap and it is on its way.',
+  },
+  {
+    icon: <CalendarCheck size={20} />,
+    title: 'We confirm & clean',
+    text: 'We reply with availability and price, then show up and make it shine.',
+  },
+];
 
 const Cart = () => {
   const { cart, removeFromCart, cartTotal, clearCart } = useCart();
   const { settings } = useSettings();
 
-  // Helper to resolve images (either Base64, relative backend uploads or external URLs)
-  const getServiceImage = (item) => {
-    if (item.imageBase64) return item.imageBase64;
-    if (!item.imageUrl) return 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?q=80&w=600&auto=format&fit=crop';
-    if (item.imageUrl.startsWith('http')) return item.imageUrl;
-    return `${ASSET_BASE_URL}${item.imageUrl}`;
-  };
-
-  // Cart-wide Checkout "Buy Now" WhatsApp Link Generator
+  // Whole-cart checkout message, sent through WhatsApp
   const handleCheckout = () => {
-    const rawWhatsApp = settings.whatsapp || '1234567890';
-    
-    let servicesListText = '';
+    if (cart.length === 0) return;
+
+    let itemsText = '';
     cart.forEach((item, index) => {
-      const hasItemPrice = item.price !== undefined && item.price !== null && item.price !== '' && parseFloat(item.price) > 0;
-      const itemPriceText = hasItemPrice ? `$${parseFloat(item.price).toFixed(2)}` : 'Contact Us';
-      servicesListText += `\n${index + 1}. Service Name: ${item.name}
-   Category: ${item.category}
-   Price: ${itemPriceText}
+      const priceText = hasPrice(item) ? formatPrice(item.price) : 'Contact us';
+      itemsText += `\n${index + 1}. ${item.name}
+   Category: ${item.category || 'Service'}
+   Price: ${priceText}
    Description: ${item.description}\n`;
     });
 
-    const totalText = cartTotal > 0 ? `$${cartTotal.toFixed(2)}` : 'Contact Us / TBD';
+    const totalText = cartTotal > 0 ? formatPrice(cartTotal) : 'Contact us / To be confirmed';
 
-    const message = `Hello,
+    const message = `Hello Allo Cleaning,
 
-I would like to request the following services:
-${servicesListText}
-Total Price: ${totalText}
+I would like to request the following items:
+${itemsText}
+Total: ${totalText}
 
 Thank you.`;
 
-    const encodedMessage = encodeURIComponent(message);
-    
-    let whatsappUrl;
-    if (rawWhatsApp.startsWith('http')) {
-      whatsappUrl = rawWhatsApp.includes('?') ? `${rawWhatsApp}&text=${encodedMessage}` : `${rawWhatsApp}?text=${encodedMessage}`;
-    } else {
-      const cleanNumber = rawWhatsApp.replace(/\D/g, '');
-      whatsappUrl = `https://wa.me/${cleanNumber}?text=${encodedMessage}`;
-    }
-    
-    window.open(whatsappUrl, '_blank');
+    window.open(getWhatsAppUrl(settings.whatsapp, message), '_blank', 'noopener,noreferrer');
   };
 
   return (
-    <div className="cart-page container animate-fade-in">
-      {/* Header */}
-      <div className="cart-header" style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '30px' }}>
-        <ShoppingCart size={28} className="text-cyan" />
-        <h1 style={{ margin: 0, fontSize: '2rem' }}>Cart</h1>
-      </div>
+    <div className="cart-page animate-fade-in">
+      <div className="container">
+        <header className="cart-head">
+          <span className="eyebrow">
+            <ShoppingBag size={13} />
+            Your bag
+          </span>
+          <h1 className="page-title">
+            Your cart
+            {cart.length > 0 && (
+              <span className="cart-title-count">{cart.length} {cart.length === 1 ? 'item' : 'items'}</span>
+            )}
+          </h1>
+          <p className="page-sub">
+            Review what you picked, then send it over on WhatsApp — we confirm the details
+            and schedule together.
+          </p>
+        </header>
 
-      {/* Cart Grid Layout */}
-      {cart.length > 0 ? (
-        <div className="cart-container">
-          {/* 1. Items List */}
-          <div className="cart-items-list">
-            {cart.map((item) => (
-              <div key={item.id} className="cart-item glass-card">
-                <div className="cart-item-image">
-                  <img 
-                    src={getServiceImage(item)} 
-                    alt={item.name}
-                    onError={(e) => {
-                      e.target.onerror = null;
-                      e.target.src = 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?q=80&w=600&auto=format&fit=crop';
-                    }}
-                  />
-                </div>
-                <div className="cart-item-details">
-                  <div className="cart-item-header">
-                    <div>
-                      <span className="cart-item-category">{item.category}</span>
-                      <h3>{item.name}</h3>
+        {cart.length > 0 ? (
+          <div className="cart-layout">
+            {/* Items */}
+            <div className="cart-main">
+              <ul className="cart-list">
+                {cart.map((item) => (
+                  <li key={item.id} className="cart-item">
+                    <div className="cart-item-media">
+                      <img
+                        src={getItemImage(item)}
+                        alt={item.name}
+                        loading="lazy"
+                        decoding="async"
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = FALLBACK_IMAGE;
+                        }}
+                      />
                     </div>
-                    <button 
-                      className="cart-item-remove-btn" 
-                      onClick={() => removeFromCart(item.id)}
-                      title="Remove from Cart"
-                    >
-                      <Trash2 size={18} />
-                    </button>
-                  </div>
-                  <p className="cart-item-description">{item.description}</p>
-                  <div className="cart-item-footer">
-                    <span className="cart-item-price">${parseFloat(item.price || 0).toFixed(2)}</span>
-                  </div>
+
+                    <div className="cart-item-info">
+                      <span className="cart-item-cat">{item.category || 'Service'}</span>
+                      <h3>{item.name}</h3>
+                      <p>{item.description}</p>
+
+                      <div className="cart-item-bottom">
+                        <span className="cart-item-price">
+                          {hasPrice(item) ? formatPrice(item.price) : <em>Quote on request</em>}
+                        </span>
+                        <button
+                          type="button"
+                          className="cart-remove"
+                          onClick={() => removeFromCart(item.id)}
+                          aria-label={`Remove ${item.name} from cart`}
+                        >
+                          <Trash2 size={15} />
+                          Remove
+                        </button>
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="cart-list-actions">
+                <Link to="/" className="btn btn-ghost btn-small">
+                  <ArrowLeft size={16} />
+                  Keep browsing
+                </Link>
+                <button type="button" className="cart-clear" onClick={clearCart}>
+                  <Trash2 size={15} />
+                  Clear cart
+                </button>
+              </div>
+            </div>
+
+            {/* Summary */}
+            <aside className="cart-summary">
+              <div className="cart-summary-head">
+                <span className="cart-summary-eyebrow">Order summary</span>
+                <h2>
+                  {cart.length} {cart.length === 1 ? 'item' : 'items'} ready to book
+                </h2>
+              </div>
+
+              <div className="cart-summary-rows">
+                <div className="cart-summary-row">
+                  <span>Items</span>
+                  <span>{cart.length}</span>
+                </div>
+                <div className="cart-summary-row">
+                  <span>Visit / delivery</span>
+                  <span>Confirmed on WhatsApp</span>
+                </div>
+                <div className="cart-summary-row is-total">
+                  <span>Total</span>
+                  <span>{cartTotal > 0 ? formatPrice(cartTotal) : 'On request'}</span>
                 </div>
               </div>
-            ))}
 
-            <div className="cart-actions-footer">
-              <Link to="/services" className="back-link">
-                <span>Continue Browsing</span>
-              </Link>
-              <button className="clear-cart-btn" onClick={clearCart}>
-                <span>Clear All Items</span>
+              <button type="button" className="btn btn-whatsapp btn-lg btn-block cart-checkout" onClick={handleCheckout}>
+                <MessageCircle size={19} />
+                Book via WhatsApp
               </button>
-            </div>
-          </div>
 
-          {/* 2. Summary Sidebar */}
-          <div className="cart-summary-sidebar glass-card">
-            <h3>Order Summary</h3>
-            <div className="summary-details">
-              <div className="summary-row">
-                <span>Selected Services</span>
-                <span>{cart.length}</span>
-              </div>
-              <hr />
-              <div className="summary-row total-row">
-                <span>Total Price</span>
-                <span>{cartTotal > 0 ? `$${cartTotal.toFixed(2)}` : 'Contact Us'}</span>
-              </div>
+              <ul className="cart-perks">
+                <li>
+                  <ShieldCheck size={16} />
+                  No payment online — you pay after we confirm
+                </li>
+                <li>
+                  <Sparkles size={16} />
+                  Satisfaction guarantee on every visit
+                </li>
+              </ul>
+            </aside>
+          </div>
+        ) : (
+          <div className="empty-state cart-empty">
+            <div className="empty-state-icon">
+              <ShoppingBag size={30} />
             </div>
-            
-            <button className="checkout-btn" onClick={handleCheckout}>
-              <span>Book via WhatsApp Now</span>
-            </button>
-            
-            <div className="checkout-info text-center">
-              <p>Clicking "Book via WhatsApp" will open a chat with our representative containing your selected services and pricing.</p>
+            <h3>Your cart is empty</h3>
+            <p>
+              Add a few products from the shop, or browse our services and message us on
+              WhatsApp for a tailored quote.
+            </p>
+            <div className="empty-state-actions">
+              <Link to="/#products-section" className="btn btn-primary btn-small">
+                Browse products
+              </Link>
+              <Link to="/#services-section" className="btn btn-outline btn-small">
+                Explore services
+              </Link>
             </div>
           </div>
-        </div>
-      ) : (
-        <div className="no-cart-box text-center" style={{ padding: '40px 0' }}>
-          <p style={{ color: 'var(--text-light)', marginBottom: '15px' }}>Your cart is currently empty.</p>
-          <Link to="/" className="btn btn-primary btn-small" style={{ display: 'inline-flex', alignItems: 'center' }}>
-            <span>Go Back</span>
-          </Link>
-        </div>
-      )}
+        )}
+
+        {/* How booking works */}
+        <section className="cart-steps" aria-label="How booking works">
+          {STEPS.map((step, index) => (
+            <div className="cart-step" key={step.title}>
+              <div className="cart-step-top">
+                <span className="cart-step-icon">{step.icon}</span>
+                <span className="cart-step-num">0{index + 1}</span>
+              </div>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
+            </div>
+          ))}
+        </section>
+      </div>
     </div>
   );
 };

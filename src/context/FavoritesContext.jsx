@@ -1,76 +1,93 @@
-import React, { createContext, useState, useEffect, useContext } from 'react';
-import { API_BASE_URL } from '../config';
+import React, { createContext, useState, useEffect, useContext, useMemo, useCallback } from 'react';
+import { getServices, getProducts } from '../lib/api';
 
 const FavoritesContext = createContext();
 
+const STORAGE_KEY = 'allo_cleaning_favorites';
+
+const readStored = () => {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    const parsed = saved ? JSON.parse(saved) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+
 export const FavoritesProvider = ({ children }) => {
-  const [favorites, setFavorites] = useState(() => {
-    const savedFavorites = localStorage.getItem('allo_cleaning_favorites');
-    return savedFavorites ? JSON.parse(savedFavorites) : [];
-  });
+  const [favorites, setFavorites] = useState(readStored);
 
   useEffect(() => {
-    localStorage.setItem('allo_cleaning_favorites', JSON.stringify(favorites));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(favorites));
+    } catch {
+      // Storage may be unavailable (private mode / quota); favorites still work in memory.
+    }
   }, [favorites]);
 
-  // Validation: Auto-remove favorites if they were deleted from the database
+  // Remove saved items that no longer exist in the catalog. Shares the
+  // in-memory catalog cache with CartProvider and the page components, so
+  // this does not trigger another full download.
   useEffect(() => {
-    Promise.all([
-      fetch(`${API_BASE_URL}/services`).then(res => res.json()).catch(() => []),
-      fetch(`${API_BASE_URL}/products`).then(res => res.json()).catch(() => [])
-    ]).then(([services, products]) => {
-      if (Array.isArray(services) && Array.isArray(products)) {
+    let cancelled = false;
+
+    Promise.all([getServices().catch(() => null), getProducts().catch(() => null)])
+      .then(([services, products]) => {
+        if (cancelled || !Array.isArray(services) || !Array.isArray(products)) return;
+
         const validIds = new Set([
-          ...services.map(s => s.id),
-          ...products.map(p => p.id)
+          ...services.map((item) => item.id),
+          ...products.map((item) => item.id),
         ]);
-        
-        setFavorites(prev => {
-          const filtered = prev.filter(item => validIds.has(item.id));
-          if (filtered.length !== prev.length) {
-            console.log("Removed deleted items from favorites");
-          }
-          return filtered;
+
+        setFavorites((prev) => {
+          const next = prev.filter((item) => validIds.has(item.id));
+          return next.length === prev.length ? prev : next;
         });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const addToFavorites = useCallback((item) => {
+    setFavorites((prev) => {
+      if (prev.some((entry) => entry.id === item.id)) {
+        return prev;
       }
+      return [...prev, item];
     });
   }, []);
 
-  const addToFavorites = (service) => {
-    setFavorites((prevFavorites) => {
-      if (prevFavorites.some((item) => item.id === service.id)) {
-        return prevFavorites;
+  const removeFromFavorites = useCallback((itemId) => {
+    setFavorites((prev) => prev.filter((entry) => entry.id !== itemId));
+  }, []);
+
+  const toggleFavorite = useCallback((item) => {
+    setFavorites((prev) => {
+      if (prev.some((entry) => entry.id === item.id)) {
+        return prev.filter((entry) => entry.id !== item.id);
       }
-      return [...prevFavorites, service];
+      return [...prev, item];
     });
-  };
+  }, []);
 
-  const removeFromFavorites = (serviceId) => {
-    setFavorites((prevFavorites) => prevFavorites.filter((item) => item.id !== serviceId));
-  };
+  const isFavorite = useCallback((itemId) => {
+    return favorites.some((entry) => entry.id === itemId);
+  }, [favorites]);
 
-  const toggleFavorite = (service) => {
-    if (isFavorite(service.id)) {
-      removeFromFavorites(service.id);
-    } else {
-      addToFavorites(service);
-    }
-  };
-
-  const isFavorite = (serviceId) => {
-    return favorites.some((item) => item.id === serviceId);
-  };
+  const value = useMemo(() => ({
+    favorites,
+    addToFavorites,
+    removeFromFavorites,
+    toggleFavorite,
+    isFavorite,
+  }), [favorites, addToFavorites, removeFromFavorites, toggleFavorite, isFavorite]);
 
   return (
-    <FavoritesContext.Provider
-      value={{
-        favorites,
-        addToFavorites,
-        removeFromFavorites,
-        toggleFavorite,
-        isFavorite,
-      }}
-    >
+    <FavoritesContext.Provider value={value}>
       {children}
     </FavoritesContext.Provider>
   );

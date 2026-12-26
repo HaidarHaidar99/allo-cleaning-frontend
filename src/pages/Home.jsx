@@ -1,173 +1,330 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { Sparkles, Shield, Compass, CheckCircle, Award, Smile } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  Sparkles, Shield, Award, Smile, CheckCircle, Check, ArrowRight, Leaf,
+  MessageCircle, CalendarCheck, ThumbsUp, BadgeCheck, ShoppingBag, ShieldCheck,
+} from 'lucide-react';
 import Services from './Services';
 import Products from './Products';
 import Contact from './Contact';
 import OffersBanner from '../components/OffersBanner';
 import { useSettings } from '../context/SettingsContext';
+import { getWhatsAppUrl } from '../lib/item';
 import '../styles/Home.css';
 
 const Home = () => {
   const { settings } = useSettings();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
-  // Compile active hero images ONLY from admin settings
-  const images = [];
-  if (settings.heroImageBase64) images.push(settings.heroImageBase64);
-  if (settings.heroImage2) images.push(settings.heroImage2);
-  if (settings.heroImage3) images.push(settings.heroImage3);
+  // Hero images come only from admin settings
+  const images = useMemo(() => {
+    return [settings.heroImageBase64, settings.heroImage2, settings.heroImage3].filter(Boolean);
+  }, [settings.heroImageBase64, settings.heroImage2, settings.heroImage3]);
 
-  // Carousel rotates if more than 1 image exists
   const isCarousel = images.length > 1;
 
   useEffect(() => {
-    if (!isCarousel) return;
+    if (!isCarousel) return undefined;
 
     const interval = setInterval(() => {
       setCurrentImageIndex((prev) => (prev + 1) % images.length);
-    }, 3000);
+    }, 4500);
 
     return () => clearInterval(interval);
   }, [isCarousel, images.length]);
 
+  // Keep the active slide valid if the admin changes images
+  useEffect(() => {
+    if (currentImageIndex >= images.length) setCurrentImageIndex(0);
+  }, [currentImageIndex, images.length]);
+
+  const activePages = settings?.activePages || { home: true, products: true, services: true, contact: true };
+
+  const stats = [
+    { icon: <Smile size={20} />, number: settings.stat1Number, label: settings.stat1Label },
+    { icon: <CheckCircle size={20} />, number: settings.stat2Number, label: settings.stat2Label },
+    { icon: <Shield size={20} />, number: settings.stat3Number, label: settings.stat3Label },
+    { icon: <Award size={20} />, number: settings.stat4Number, label: settings.stat4Label },
+  ];
+
+  const bookingUrl = getWhatsAppUrl(
+    settings.whatsapp,
+    "Hello Allo Cleaning! I'd like to book a cleaning service. Could you tell me more?"
+  );
+
+  const scrollTo = (sectionId) => (e) => {
+    e.preventDefault();
+    const element = document.getElementById(sectionId);
+    if (element) element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
     <div className="home-page animate-fade-in">
-      {/* 1. Full Screen Hero Section */}
-      <header className="hero-section full-screen">
-        {/* Offers Banner overlaying top of hero */}
-        <OffersBanner />
+      {/* 1. Hero */}
+      <header className="hero">
+        <div className="hero-blob hero-blob--one" aria-hidden="true" />
+        <div className="hero-blob hero-blob--two" aria-hidden="true" />
 
-        {/* Background image layers for fade transition */}
-        {images.length > 0 ? (
-          images.map((img, index) => (
-            <div 
-              key={index} 
-              className={`hero-bg-layer ${index === currentImageIndex ? 'active' : ''}`}
-              style={{ backgroundImage: `url(${img})` }}
-            />
-          ))
-        ) : (
-          <div className="hero-bg-layer active hero-gradient-fallback" />
-        )}
-
-        <div className="hero-overlay"></div>
-        <div className="hero-container-full container">
-          <div className="hero-content-full animate-fade-in-up">
-            <div className="hero-tag-full">
-              <Sparkles size={16} className="text-cyan animate-pulse" />
-              <span>{settings.heroTag}</span>
+        <div className="container hero-grid">
+          <div className="hero-copy">
+            <div className="hero-announce">
+              <OffersBanner />
             </div>
-            <h1 className="hero-title-full">{settings.heroTitle}</h1>
-            <p className="hero-desc-full">{settings.heroDescription}</p>
-            <div className="hero-actions-full">
-              <a href="#services-section" className="btn btn-primary btn-lg">
-                <span>Explore Now</span>
+
+            <span className="hero-tag">
+              <Sparkles size={14} />
+              {settings.heroTag || 'Sparkling Clean, Guaranteed'}
+            </span>
+
+            <h1 className="hero-title">{settings.heroTitle}</h1>
+            <p className="hero-desc">{settings.heroDescription}</p>
+
+            <div className="hero-actions">
+              <a href="#services-section" className="btn btn-primary btn-lg" onClick={scrollTo('services-section')}>
+                Explore services
+                <ArrowRight size={18} />
               </a>
-              <a href="#contact-section" className="btn btn-outline-light btn-lg">
-                <span>Contact Us</span>
+              <a href="#contact-section" className="btn btn-outline btn-lg" onClick={scrollTo('contact-section')}>
+                Get a free quote
               </a>
+            </div>
+
+            <div className="hero-proof">
+              <div className="hero-thumbs" aria-hidden="true">
+                <span><Sparkles size={16} /></span>
+                <span><Leaf size={16} /></span>
+                <span><ShieldCheck size={16} /></span>
+              </div>
+              <p>
+                <strong>{settings.stat1Number || '5,000+'} happy customers</strong>
+                <span>Eco-friendly products · Insured team · Free re-clean guarantee</span>
+              </p>
+            </div>
+          </div>
+
+          <div className="hero-visual">
+            <div className="hero-frame">
+              {images.length > 0 ? (
+                images.map((img, index) => (
+                  <div
+                    key={index}
+                    className={`hero-slide${index === currentImageIndex ? ' is-active' : ''}`}
+                    style={{ backgroundImage: `url(${img})` }}
+                    role="img"
+                    aria-label={`Allo Cleaning showcase ${index + 1}`}
+                  />
+                ))
+              ) : (
+                <div className="hero-placeholder">
+                  <div className="hero-bubble hero-bubble--a" aria-hidden="true" />
+                  <div className="hero-bubble hero-bubble--b" aria-hidden="true" />
+                  <div className="hero-bubble hero-bubble--c" aria-hidden="true" />
+                  <div className="hero-placeholder-content">
+                    <span className="hero-placeholder-icon"><Sparkles size={30} /></span>
+                    <strong>A fresher space starts here.</strong>
+                    <span>Deep cleans, regular upkeep and move-out magic — booked in seconds.</span>
+                  </div>
+                </div>
+              )}
+
+              {isCarousel && (
+                <div className="hero-dots" role="tablist" aria-label="Hero images">
+                  {images.map((_, index) => (
+                    <button
+                      key={index}
+                      type="button"
+                      role="tab"
+                      aria-selected={index === currentImageIndex}
+                      aria-label={`Show image ${index + 1}`}
+                      className={index === currentImageIndex ? 'is-active' : ''}
+                      onClick={() => setCurrentImageIndex(index)}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="hero-float hero-float--top">
+              <span className="hero-float-icon"><ShieldCheck size={19} /></span>
+              <div>
+                <strong>Insured &amp; vetted</strong>
+                <small>Trusted, trained pros</small>
+              </div>
+            </div>
+
+            <div className="hero-float hero-float--bottom">
+              <span className="hero-float-icon is-lime"><Leaf size={19} /></span>
+              <div>
+                <strong>Eco-friendly</strong>
+                <small>Safe for kids &amp; pets</small>
+              </div>
             </div>
           </div>
         </div>
       </header>
 
-      {/* 2. Company Introduction / Stats */}
-      <section className="stats-section">
-        <div className="stats-container container">
-          <div className="stat-card glass-card">
-            <Smile size={36} className="text-cyan" />
-            <div className="stat-number">{settings.stat1Number}</div>
-            <div className="stat-label">{settings.stat1Label}</div>
-          </div>
-          <div className="stat-card glass-card">
-            <CheckCircle size={36} className="text-green" />
-            <div className="stat-number">{settings.stat2Number}</div>
-            <div className="stat-label">{settings.stat2Label}</div>
-          </div>
-          <div className="stat-card glass-card">
-            <Shield size={36} className="text-cyan" />
-            <div className="stat-number">{settings.stat3Number}</div>
-            <div className="stat-label">{settings.stat3Label}</div>
-          </div>
-          <div className="stat-card glass-card">
-            <Award size={36} className="text-green" />
-            <div className="stat-number">{settings.stat4Number}</div>
-            <div className="stat-label">{settings.stat4Label}</div>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. Services Section */}
-      {settings?.activePages?.services && (
-        <section id="services-section" className="section" style={{ borderTop: '1px solid var(--border-color)', backgroundColor: 'var(--bg-light)' }}>
-          <Services />
-        </section>
-      )}
-
-      {/* 3.5 Products Section */}
-      {settings?.activePages?.products && (
-        <section id="products-section" className="section" style={{ borderTop: '1px solid var(--border-color)', backgroundColor: 'var(--bg-white)' }}>
-          <Products />
-        </section>
-      )}
-
-      {/* 4. Why Choose Us Section */}
-      <section className="why-choose-us section">
+      {/* 2. Stats */}
+      <section className="home-stats" aria-label="Allo Cleaning in numbers">
         <div className="container">
-          <h2 className="section-title">Why Choose Allo Cleaning?</h2>
-          <p className="section-subtitle">
-            We go above and beyond to provide a pristine and healthy environment for you.
-          </p>
-
-          <div className="why-grid">
-            <div className="why-card glass-card">
-              <div className="why-icon-box bg-cyan">
-                <Shield size={24} className="text-white" />
+          <div className="stats-panel">
+            {stats.map((stat, index) => (
+              <div className="stat-item" key={index}>
+                <span className="stat-icon">{stat.icon}</span>
+                <div>
+                  <div className="stat-number">{stat.number}</div>
+                  <div className="stat-label">{stat.label}</div>
+                </div>
               </div>
-              <h3>Fully Insured & Vetted Staff</h3>
-              <p>
-                Every member of our professional team goes through extensive background checks and rigorous training to ensure your peace of mind.
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Services */}
+      {activePages.services && (
+        <section id="services-section" className="section home-services">
+          <div className="container">
+            <div className="section-head">
+              <span className="eyebrow">
+                <Sparkles size={13} />
+                What we do
+              </span>
+              <h2 className="section-title">
+                Cleaning services for <span className="accent">every kind of mess</span>
+              </h2>
+              <p className="section-subtitle">
+                Pick a service, see the details, and book it straight on WhatsApp — no forms, no waiting.
               </p>
             </div>
 
-            <div className="why-card glass-card">
-              <div className="why-icon-box bg-green">
-                <Compass size={24} className="text-white" />
+            <Services embedded />
+          </div>
+        </section>
+      )}
+
+      {/* 4. Products */}
+      {activePages.products && (
+        <section id="products-section" className="section home-products">
+          <div className="container">
+            <div className="products-panel">
+              <div className="section-head">
+                <span className="eyebrow">
+                  <ShoppingBag size={13} />
+                  The shop
+                </span>
+                <h2 className="section-title">
+                  Pro-grade supplies, <span className="accent">straight to your door</span>
+                </h2>
+                <p className="section-subtitle">
+                  The same products our teams swear by. Add to your cart and order in one tap on WhatsApp.
+                </p>
               </div>
-              <h3>Eco-Friendly Cleaning Products</h3>
-              <p>
-                We use safe, non-toxic, and biodegradable cleaning products that protect your family, pets, and the environment.
+
+              <Products embedded />
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 5. Why choose us */}
+      <section className="section why-section">
+        <div className="container">
+          <div className="why-layout">
+            <div className="why-intro">
+              <span className="eyebrow">
+                <BadgeCheck size={13} />
+                The Allo standard
+              </span>
+              <h2 className="section-title">
+                A spotless result, <span className="accent">without the stress</span>
+              </h2>
+              <p className="section-subtitle">
+                We built Allo Cleaning around what people actually care about: people you can
+                trust, booking that takes seconds, and a finish you can see in the light.
               </p>
+              <a href="#contact-section" className="btn btn-dark" onClick={scrollTo('contact-section')}>
+                Talk to our team
+                <ArrowRight size={17} />
+              </a>
             </div>
 
-            <div className="why-card glass-card">
-              <div className="why-icon-box bg-cyan">
-                <Sparkles size={24} className="text-white" />
-              </div>
-              <h3>100% Satisfaction Guarantee</h3>
-              <p>
-                Not happy with our work? Let us know within 24 hours, and we will clean it again for free. No questions asked.
-              </p>
-            </div>
+            <div className="why-cards">
+              <article className="why-card why-card--feature">
+                <span className="why-card-icon"><Shield size={22} /></span>
+                <h3>Fully insured &amp; vetted staff</h3>
+                <p>
+                  Every cleaner is background-checked and trained before they ever step into
+                  your space. Your home is in safe hands.
+                </p>
+                <ul className="why-checks">
+                  <li><Check size={15} /> Background-checked professionals</li>
+                  <li><Check size={15} /> Fully insured visits</li>
+                  <li><Check size={15} /> Trained on every surface &amp; product</li>
+                </ul>
+              </article>
 
-            <div className="why-card glass-card">
-              <div className="why-icon-box bg-green">
-                <CheckCircle size={24} className="text-white" />
-              </div>
-              <h3>WhatsApp Seamless Booking</h3>
-              <p>
-                Pick your services, add them to your cart, and book instantly over WhatsApp. No long forms or complex calls required.
-              </p>
+              <article className="why-card">
+                <span className="why-card-icon is-lime"><Leaf size={21} /></span>
+                <h3>Eco-friendly products</h3>
+                <p>Safe, non-toxic and biodegradable formulas that protect your family, pets and the planet.</p>
+              </article>
+
+              <article className="why-card">
+                <span className="why-card-icon"><ThumbsUp size={21} /></span>
+                <h3>100% satisfaction promise</h3>
+                <p>Not happy with our work? Tell us within 24 hours and we will re-clean it for free.</p>
+              </article>
+
+              <article className="why-card">
+                <span className="why-card-icon is-sky"><MessageCircle size={21} /></span>
+                <h3>WhatsApp booking</h3>
+                <p>Pick your services, add them to your cart and book in one message. No long forms or phone tag.</p>
+              </article>
+
+              <article className="why-card">
+                <span className="why-card-icon is-lime"><CalendarCheck size={21} /></span>
+                <h3>Flexible scheduling</h3>
+                <p>One-off deep cleans or regular visits — mornings, evenings and weekends that fit your life.</p>
+              </article>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 5. Contact Section */}
-      {settings?.activePages?.contact && (
-        <section id="contact-section" className="section" style={{ borderTop: '1px solid var(--border-color)', backgroundColor: 'var(--bg-white)' }}>
-          <Contact />
+      {/* 6. CTA band */}
+      <section className="home-cta">
+        <div className="container">
+          <div className="cta-panel">
+            <div className="cta-copy">
+              <span className="cta-eyebrow">Ready when you are</span>
+              <h2>Let&rsquo;s make your space <span>shine.</span></h2>
+              <p>Send us a message on WhatsApp and get a clear, no-obligation quote today.</p>
+            </div>
+            <div className="cta-actions">
+              <a href={bookingUrl} target="_blank" rel="noopener noreferrer" className="btn btn-light btn-lg">
+                <MessageCircle size={18} />
+                Book on WhatsApp
+              </a>
+              {activePages.products && (
+                <a href="#products-section" className="btn btn-glass btn-lg" onClick={scrollTo('products-section')}>
+                  Browse products
+                </a>
+              )}
+            </div>
+            <div className="cta-orbs" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 7. Contact */}
+      {activePages.contact && (
+        <section id="contact-section" className="section home-contact">
+          <div className="container">
+            <Contact embedded />
+          </div>
         </section>
       )}
     </div>

@@ -31,7 +31,8 @@ const ManageProducts = () => {
   const loadProducts = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${API_BASE_URL}/products`);
+      // Bypass the browser's HTTP cache so edits appear immediately
+      const res = await fetch(`${API_BASE_URL}/products`, { cache: 'no-store' });
 
       // Defensive check: ensure server returned JSON, not HTML
       const contentType = res.headers.get('content-type');

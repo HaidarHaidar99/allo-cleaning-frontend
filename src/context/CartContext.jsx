@@ -1,78 +1,93 @@
-import React, { createContext, useState, useEffect, useContext } from 'react';
-import { API_BASE_URL } from '../config';
+import React, { createContext, useState, useEffect, useContext, useMemo, useCallback } from 'react';
+import { getServices, getProducts } from '../lib/api';
 
 const CartContext = createContext();
 
+const STORAGE_KEY = 'allo_cleaning_cart';
+
+const readStored = () => {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    const parsed = saved ? JSON.parse(saved) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+
 export const CartProvider = ({ children }) => {
-  const [cart, setCart] = useState(() => {
-    const savedCart = localStorage.getItem('allo_cleaning_cart');
-    return savedCart ? JSON.parse(savedCart) : [];
-  });
+  const [cart, setCart] = useState(readStored);
 
   useEffect(() => {
-    localStorage.setItem('allo_cleaning_cart', JSON.stringify(cart));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
+    } catch {
+      // Storage may be unavailable (private mode / quota); the cart still works in memory.
+    }
   }, [cart]);
 
-  // Validation: Auto-remove cart items if they were deleted from the database
+  // Drop items that were removed from the catalog. Uses the shared catalog
+  // client, so this costs no extra request when Favorites or the page
+  // has already loaded the same lists.
   useEffect(() => {
-    Promise.all([
-      fetch(`${API_BASE_URL}/services`).then(res => res.json()).catch(() => []),
-      fetch(`${API_BASE_URL}/products`).then(res => res.json()).catch(() => [])
-    ]).then(([services, products]) => {
-      if (Array.isArray(services) && Array.isArray(products)) {
+    let cancelled = false;
+
+    Promise.all([getServices().catch(() => null), getProducts().catch(() => null)])
+      .then(([services, products]) => {
+        if (cancelled || !Array.isArray(services) || !Array.isArray(products)) return;
+
         const validIds = new Set([
-          ...services.map(s => s.id),
-          ...products.map(p => p.id)
+          ...services.map((item) => item.id),
+          ...products.map((item) => item.id),
         ]);
-        
-        setCart(prev => {
-          const filtered = prev.filter(item => validIds.has(item.id));
-          if (filtered.length !== prev.length) {
-            console.log("Removed deleted items from cart");
-          }
-          return filtered;
+
+        setCart((prev) => {
+          const next = prev.filter((item) => validIds.has(item.id));
+          return next.length === prev.length ? prev : next;
         });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const addToCart = useCallback((item) => {
+    setCart((prevCart) => {
+      if (prevCart.some((entry) => entry.id === item.id)) {
+        return prevCart;
       }
+      return [...prevCart, item];
     });
   }, []);
 
-  const addToCart = (service) => {
-    setCart((prevCart) => {
-      // Avoid adding duplicate services to the cart
-      if (prevCart.some((item) => item.id === service.id)) {
-        return prevCart;
-      }
-      return [...prevCart, service];
-    });
-  };
+  const removeFromCart = useCallback((itemId) => {
+    setCart((prevCart) => prevCart.filter((entry) => entry.id !== itemId));
+  }, []);
 
-  const removeFromCart = (serviceId) => {
-    setCart((prevCart) => prevCart.filter((item) => item.id !== serviceId));
-  };
-
-  const clearCart = () => {
+  const clearCart = useCallback(() => {
     setCart([]);
-  };
+  }, []);
 
-  const isInCart = (serviceId) => {
-    return cart.some((item) => item.id === serviceId);
-  };
+  const isInCart = useCallback((itemId) => {
+    return cart.some((entry) => entry.id === itemId);
+  }, [cart]);
 
-  const getCartTotal = () => {
-    return cart.reduce((total, item) => total + parseFloat(item.price || 0), 0);
-  };
+  const cartTotal = useMemo(() => {
+    return cart.reduce((total, item) => total + (parseFloat(item.price) || 0), 0);
+  }, [cart]);
+
+  const value = useMemo(() => ({
+    cart,
+    addToCart,
+    removeFromCart,
+    clearCart,
+    isInCart,
+    cartTotal,
+  }), [cart, addToCart, removeFromCart, clearCart, isInCart, cartTotal]);
 
   return (
-    <CartContext.Provider
-      value={{
-        cart,
-        addToCart,
-        removeFromCart,
-        clearCart,
-        isInCart,
-        cartTotal: getCartTotal(),
-      }}
-    >
+    <CartContext.Provider value={value}>
       {children}
     </CartContext.Provider>
   );

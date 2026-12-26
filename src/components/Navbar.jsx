@@ -3,7 +3,9 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useFavorites } from '../context/FavoritesContext';
 import { useSettings } from '../context/SettingsContext';
-import { ShoppingCart, Menu, X, Search, Sun, Moon } from 'lucide-react';
+import { ShoppingCart, Menu, X, Search, Sun, Moon, Heart, ArrowRight, MessageCircle } from 'lucide-react';
+import Logo from './Logo';
+import { getWhatsAppUrl } from '../lib/item';
 import '../styles/Navbar.css';
 
 const Navbar = () => {
@@ -22,268 +24,276 @@ const Navbar = () => {
   });
 
   useEffect(() => {
-    if (darkMode) {
-      document.body.classList.add('dark-theme');
-      localStorage.setItem('theme', 'dark');
-    } else {
-      document.body.classList.remove('dark-theme');
-      localStorage.setItem('theme', 'light');
-    }
+    document.body.classList.toggle('dark-theme', darkMode);
+    localStorage.setItem('theme', darkMode ? 'dark' : 'light');
   }, [darkMode]);
 
-  const toggleDarkMode = () => {
-    setDarkMode(prev => !prev);
-  };
-  
-  const activePages = settings?.activePages || { home: true, products: true, services: true, contact: true };
-
-  const toggleMobileMenu = () => {
-    setMobileMenuOpen(!mobileMenuOpen);
-  };
-
-  const closeMobileMenu = () => {
+  // Close menus whenever the route (or hash section) changes
+  useEffect(() => {
     setMobileMenuOpen(false);
-  };
+    setShowMobileSearch(false);
+  }, [location.pathname, location.hash]);
+
+  // Lock page scroll while the mobile drawer is open
+  useEffect(() => {
+    document.body.style.overflow = mobileMenuOpen ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
+  }, [mobileMenuOpen]);
+
+  const toggleDarkMode = () => setDarkMode((prev) => !prev);
+  const closeMobileMenu = () => setMobileMenuOpen(false);
+
+  const activePages = settings?.activePages || { home: true, products: true, services: true, contact: true };
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
-    if (searchQuery.trim()) {
-      const encoded = encodeURIComponent(searchQuery.trim());
-      // Navigate to home page with search query
-      navigate(`/?search=${encoded}`, { replace: location.pathname === '/' });
-      setShowMobileSearch(false);
-      // Scroll to services section after DOM updates
-      setTimeout(() => {
-        const servicesEl = document.getElementById('services-section');
-        if (servicesEl) {
-          servicesEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      }, 300);
-    }
+    const query = searchQuery.trim();
+    if (!query) return;
+
+    const encoded = encodeURIComponent(query);
+    closeMobileMenu();
+    setShowMobileSearch(false);
+    navigate(`/?search=${encoded}`, { replace: location.pathname === '/' && !location.search });
+
+    // Wait for the home sections to render, then bring services into view
+    setTimeout(() => {
+      const servicesEl = document.getElementById('services-section');
+      if (servicesEl) {
+        servicesEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 350);
   };
 
-  const isActive = (path) => {
-    return location.pathname === path ? 'active' : '';
-  };
+  const isHome = location.pathname === '/' && !location.hash;
+  const isSection = (hash) => location.pathname === '/' && location.hash === hash;
 
   const handleNavClick = (sectionId, e) => {
     closeMobileMenu();
     if (location.pathname === '/') {
       e.preventDefault();
+      // Keep the URL hash in sync so the active link state stays correct
+      navigate({ pathname: '/', hash: `#${sectionId}` });
       const element = document.getElementById(sectionId);
       if (element) {
-        element.scrollIntoView({ behavior: 'smooth' });
+        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     }
   };
 
+  const whatsappUrl = getWhatsAppUrl(
+    settings?.whatsapp,
+    "Hello Allo Cleaning! I'd like to book a cleaning service."
+  );
+
+  const navLinkClass = (active) => `nav-link${active ? ' is-active' : ''}`;
+
+  const renderSectionLinks = () => (
+    <>
+      {activePages.services && (
+        <li>
+          <Link
+            to="/#services-section"
+            className={navLinkClass(isSection('#services-section'))}
+            onClick={(e) => handleNavClick('services-section', e)}
+          >
+            Services
+          </Link>
+        </li>
+      )}
+      {activePages.products && (
+        <li>
+          <Link
+            to="/#products-section"
+            className={navLinkClass(isSection('#products-section'))}
+            onClick={(e) => handleNavClick('products-section', e)}
+          >
+            Products
+          </Link>
+        </li>
+      )}
+      {activePages.contact && (
+        <li>
+          <Link
+            to="/#contact-section"
+            className={navLinkClass(isSection('#contact-section'))}
+            onClick={(e) => handleNavClick('contact-section', e)}
+          >
+            Contact
+          </Link>
+        </li>
+      )}
+    </>
+  );
+
   return (
-    <nav className="navbar glass-card">
-      <div className="navbar-container container">
-        {/* Left: Hamburger (Mobile) or Logo (Desktop) */}
-        <div className="nav-left">
-          <div className="navbar-hamburger" onClick={toggleMobileMenu}>
-            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </div>
-          
-          <Link to="/" className="navbar-logo logo-desktop" onClick={closeMobileMenu}>
-            <div className="text-logo-luxury">
-              <span className="logo-accent">Allo</span>
-              <span className="logo-main">Cleaning</span>
-            </div>
-          </Link>
-        </div>
+    <nav className="navbar">
+      <div className="container navbar-container">
+        <div className="navbar-bar">
+          {/* Mobile hamburger */}
+          <button
+            type="button"
+            className="nav-burger"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+            aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={mobileMenuOpen}
+          >
+            {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
 
-        {/* Center: Search Bar (Desktop) or Logo (Mobile) */}
-        <div className="nav-center">
-          <form onSubmit={handleSearchSubmit} className="search-bar-desktop">
-            <input 
-              type="text" 
-              placeholder="Search services or products..." 
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="search-input"
-            />
-            <button type="submit" className="search-btn">
-              <Search size={18} />
-            </button>
-          </form>
+          <Logo onClick={closeMobileMenu} />
 
-          <Link to="/" className="navbar-logo logo-mobile" onClick={closeMobileMenu}>
-            <div className="text-logo-luxury">
-              <span className="logo-accent">Allo</span>
-              <span className="logo-main">Cleaning</span>
-            </div>
-          </Link>
-        </div>
-
-        {/* Right: Menu links (Desktop) or Action Icons (Mobile) */}
-        <div className="nav-right">
-          {/* Desktop Nav Links */}
-          <ul className="navbar-links desktop-only-links">
+          {/* Desktop links */}
+          <ul className="nav-links">
             {activePages.home && (
               <li>
-                <Link to="/" className={isActive('/')}>Home</Link>
+                <Link to="/" className={navLinkClass(isHome)}>Home</Link>
               </li>
             )}
-            {activePages.services && (
-              <li>
-                <Link 
-                  to="/#services-section" 
-                  className={location.hash === '#services-section' ? 'active' : ''}
-                  onClick={(e) => handleNavClick('services-section', e)}
-                >
-                  Services
-                </Link>
-              </li>
-            )}
-            {activePages.products && (
-              <li>
-                <Link 
-                  to="/#products-section" 
-                  className={location.hash === '#products-section' ? 'active' : ''}
-                  onClick={(e) => handleNavClick('products-section', e)}
-                >
-                  Products
-                </Link>
-              </li>
-            )}
-            <li>
-              <Link to="/favorites" className={`nav-text-link ${isActive('/favorites')}`}>
-                <span>Favorites</span>
-                {favorites.length > 0 && <span className="text-badge bg-green">{favorites.length}</span>}
-              </Link>
-            </li>
-            <li>
-              <Link to="/cart" className={`nav-text-link ${isActive('/cart')}`}>
-                <span>Cart</span>
-                {cart.length > 0 && <span className="text-badge bg-cyan">{cart.length}</span>}
-              </Link>
-            </li>
-            {activePages.contact && (
-              <li>
-                <Link 
-                  to="/#contact-section" 
-                  className={location.hash === '#contact-section' ? 'active' : ''}
-                  onClick={(e) => handleNavClick('contact-section', e)}
-                >
-                  Contact Us
-                </Link>
-              </li>
-            )}
-            <li>
-              <button type="button" className="theme-toggle-btn" onClick={toggleDarkMode} title="Toggle Theme">
-                {darkMode ? <Sun size={18} /> : <Moon size={18} />}
-              </button>
-            </li>
+            {renderSectionLinks()}
           </ul>
 
-          {/* Mobile Drawer Overlay */}
-          {mobileMenuOpen && <div className="mobile-drawer-overlay" onClick={closeMobileMenu}></div>}
-          <div className={`mobile-drawer-wrapper ${mobileMenuOpen ? 'mobile-open' : ''}`}>
-            <div className="drawer-header-luxury">
-              <div className="text-logo-luxury">
-                <span className="logo-accent">Allo</span>
-                <span className="logo-main">Cleaning</span>
-              </div>
-              <button className="drawer-close-btn" onClick={closeMobileMenu}>
-                <X size={24} />
+          {/* Desktop actions */}
+          <div className="nav-actions">
+            <form className="nav-search" onSubmit={handleSearchSubmit} role="search">
+              <Search size={16} aria-hidden="true" />
+              <input
+                type="text"
+                placeholder="Search services, products..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label="Search services and products"
+              />
+              <button type="submit" aria-label="Search">
+                <ArrowRight size={15} />
               </button>
-            </div>
-            
-            <ul className="navbar-links mobile-drawer-links">
-              {activePages.home && (
-                <li>
-                  <Link to="/" className={isActive('/')} onClick={closeMobileMenu}>Home</Link>
-                </li>
-              )}
-              {activePages.services && (
-                <li>
-                  <Link 
-                    to="/#services-section" 
-                    className={location.hash === '#services-section' ? 'active' : ''}
-                    onClick={(e) => handleNavClick('services-section', e)}
-                  >
-                    Services
-                  </Link>
-                </li>
-              )}
-              {activePages.products && (
-                <li>
-                  <Link 
-                    to="/#products-section" 
-                    className={location.hash === '#products-section' ? 'active' : ''}
-                    onClick={(e) => handleNavClick('products-section', e)}
-                  >
-                    Products
-                  </Link>
-                </li>
-              )}
-              <li>
-                <Link to="/favorites" className={`nav-text-link ${isActive('/favorites')}`} onClick={closeMobileMenu}>
-                  <span>Favorites</span>
-                  {favorites.length > 0 && <span className="text-badge bg-green">{favorites.length}</span>}
-                </Link>
-              </li>
-              <li>
-                <Link to="/cart" className={`nav-text-link ${isActive('/cart')}`} onClick={closeMobileMenu}>
-                  <span>Cart</span>
-                  {cart.length > 0 && <span className="text-badge bg-cyan">{cart.length}</span>}
-                </Link>
-              </li>
-              {activePages.contact && (
-                <li>
-                  <Link 
-                    to="/#contact-section" 
-                    className={location.hash === '#contact-section' ? 'active' : ''}
-                    onClick={(e) => handleNavClick('contact-section', e)}
-                  >
-                    Contact Us
-                  </Link>
-                </li>
-              )}
-              {/* Dark Mode Toggle inside Drawer */}
-              <li className="drawer-theme-toggle">
-                <span className="drawer-theme-label">Theme</span>
-                <button type="button" className="theme-toggle-btn" onClick={toggleDarkMode} title="Toggle Theme">
-                  {darkMode ? <Sun size={20} /> : <Moon size={20} />}
-                </button>
-              </li>
-            </ul>
+            </form>
+
+            <Link
+              to="/favorites"
+              className={`nav-icon-btn${location.pathname === '/favorites' ? ' is-active' : ''}`}
+              aria-label={`Favorites (${favorites.length})`}
+              title="Favorites"
+            >
+              <Heart size={19} />
+              {favorites.length > 0 && <span className="nav-count nav-count--rose">{favorites.length}</span>}
+            </Link>
+
+            <Link
+              to="/cart"
+              className={`nav-icon-btn${location.pathname === '/cart' ? ' is-active' : ''}`}
+              aria-label={`Cart (${cart.length})`}
+              title="Cart"
+            >
+              <ShoppingCart size={19} />
+              {cart.length > 0 && <span className="nav-count">{cart.length}</span>}
+            </Link>
+
+            <button
+              type="button"
+              className="nav-theme-btn"
+              onClick={toggleDarkMode}
+              aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={darkMode ? 'Light mode' : 'Dark mode'}
+            >
+              {darkMode ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
           </div>
 
-          {/* Mobile Quick Action Icons */}
-          <div className="mobile-action-icons">
-            <button className="mobile-action-btn search-toggle" onClick={() => setShowMobileSearch(!showMobileSearch)}>
-              <Search size={22} />
+          {/* Mobile actions */}
+          <div className="nav-mobile-actions">
+            <button
+              type="button"
+              className="nav-icon-btn"
+              onClick={() => setShowMobileSearch((open) => !open)}
+              aria-label="Search"
+            >
+              <Search size={21} />
             </button>
-            <Link to="/cart" className="mobile-action-btn mobile-cart-icon" onClick={closeMobileMenu}>
-              <ShoppingCart size={22} />
-              {cart.length > 0 && <span className="mobile-badge bg-cyan">{cart.length}</span>}
+            <Link
+              to="/cart"
+              className={`nav-icon-btn${location.pathname === '/cart' ? ' is-active' : ''}`}
+              aria-label={`Cart (${cart.length})`}
+              onClick={closeMobileMenu}
+            >
+              <ShoppingCart size={21} />
+              {cart.length > 0 && <span className="nav-count">{cart.length}</span>}
             </Link>
           </div>
         </div>
       </div>
 
-      {/* Clean White Floating Mobile Search Overlay */}
+      {/* Mobile drawer */}
+      {mobileMenuOpen && (
+        <div className="mobile-drawer-overlay" onClick={closeMobileMenu} aria-hidden="true" />
+      )}
+      <aside className={`mobile-drawer${mobileMenuOpen ? ' is-open' : ''}`} aria-hidden={!mobileMenuOpen}>
+        <div className="drawer-head">
+          <Logo onClick={closeMobileMenu} />
+          <button type="button" className="drawer-close" onClick={closeMobileMenu} aria-label="Close menu">
+            <X size={20} />
+          </button>
+        </div>
+
+        <ul className="drawer-links">
+          {activePages.home && (
+            <li>
+              <Link to="/" className={isHome ? 'is-active' : ''} onClick={closeMobileMenu}>Home</Link>
+            </li>
+          )}
+          {renderSectionLinks()}
+          <li>
+            <Link to="/favorites" className={location.pathname === '/favorites' ? 'is-active' : ''} onClick={closeMobileMenu}>
+              <span>Favorites</span>
+              {favorites.length > 0 && <span className="nav-count nav-count--rose">{favorites.length}</span>}
+            </Link>
+          </li>
+          <li>
+            <Link to="/cart" className={location.pathname === '/cart' ? 'is-active' : ''} onClick={closeMobileMenu}>
+              <span>Cart</span>
+              {cart.length > 0 && <span className="nav-count">{cart.length}</span>}
+            </Link>
+          </li>
+        </ul>
+
+        <div className="drawer-foot">
+          <button type="button" className="drawer-theme" onClick={toggleDarkMode}>
+            <span>{darkMode ? 'Light mode' : 'Dark mode'}</span>
+            <span className="drawer-theme-icon">{darkMode ? <Sun size={17} /> : <Moon size={17} />}</span>
+          </button>
+          <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp btn-block">
+            <MessageCircle size={18} />
+            Book on WhatsApp
+          </a>
+        </div>
+      </aside>
+
+      {/* Mobile search overlay */}
       {showMobileSearch && (
-        <div className="mobile-search-luxury-overlay animate-fade-in" onClick={(e) => { if(e.target.className.includes('mobile-search-luxury-overlay')) setShowMobileSearch(false); }}>
-          <div className="mobile-search-luxury-box glass-card-white">
-            <form onSubmit={handleSearchSubmit} className="mobile-search-luxury-form-white">
-              <Search size={20} className="search-icon-inside" />
-              <input 
-                type="text" 
-                placeholder="Search services or products..." 
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="mobile-search-input-white"
-                autoFocus
-              />
-              <button type="button" className="mobile-search-close-white" onClick={() => setShowMobileSearch(false)}>
-                <X size={20} />
-              </button>
-            </form>
-          </div>
+        <div
+          className="mobile-search-overlay"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowMobileSearch(false);
+          }}
+        >
+          <form className="mobile-search-box" onSubmit={handleSearchSubmit} role="search">
+            <Search size={19} aria-hidden="true" />
+            <input
+              type="text"
+              placeholder="Search services or products..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              autoFocus
+              aria-label="Search services and products"
+            />
+            <button
+              type="button"
+              className="mobile-search-close"
+              onClick={() => setShowMobileSearch(false)}
+              aria-label="Close search"
+            >
+              <X size={18} />
+            </button>
+          </form>
         </div>
       )}
     </nav>

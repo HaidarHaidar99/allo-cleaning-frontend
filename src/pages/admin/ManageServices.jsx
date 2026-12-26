@@ -29,7 +29,8 @@ const ManageServices = () => {
   const loadServices = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${API_BASE_URL}/services`);
+      // Bypass the browser's HTTP cache so edits appear immediately
+      const res = await fetch(`${API_BASE_URL}/services`, { cache: 'no-store' });
       if (!res.ok) throw new Error('Failed to load services.');
       const data = await res.json();
       setServices(data);
