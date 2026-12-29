@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   Sparkles, Shield, Award, Smile, CheckCircle, Check, ArrowRight, Leaf,
   MessageCircle, CalendarCheck, ThumbsUp, BadgeCheck, ShoppingBag, ShieldCheck,
+  ChevronLeft, ChevronRight,
 } from 'lucide-react';
 import Services from './Services';
 import Products from './Products';
@@ -27,7 +28,7 @@ const Home = () => {
 
     const interval = setInterval(() => {
       setCurrentImageIndex((prev) => (prev + 1) % images.length);
-    }, 4500);
+    }, 5000);
 
     return () => clearInterval(interval);
   }, [isCarousel, images.length]);
@@ -36,6 +37,9 @@ const Home = () => {
   useEffect(() => {
     if (currentImageIndex >= images.length) setCurrentImageIndex(0);
   }, [currentImageIndex, images.length]);
+
+  const showNextImage = () => setCurrentImageIndex((prev) => (prev + 1) % images.length);
+  const showPrevImage = () => setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length);
 
   const activePages = settings?.activePages || { home: true, products: true, services: true, contact: true };
 
@@ -59,31 +63,44 @@ const Home = () => {
 
   return (
     <div className="home-page animate-fade-in">
-      {/* 1. Hero */}
+      {/* 1. Hero — full-bleed background carousel */}
       <header className="hero">
-        <div className="hero-blob hero-blob--one" aria-hidden="true" />
-        <div className="hero-blob hero-blob--two" aria-hidden="true" />
-
-        <div className="container hero-grid">
-          <div className="hero-copy">
-            <div className="hero-announce">
-              <OffersBanner />
+        <div className="hero-stage" aria-hidden="true">
+          {images.length > 0 ? (
+            images.map((img, index) => (
+              <div
+                key={index}
+                className={`hero-slide${index === currentImageIndex ? ' is-active' : ''}`}
+                style={{ backgroundImage: `url(${img})` }}
+              />
+            ))
+          ) : (
+            <div className="hero-slide hero-slide--fallback is-active" />
+          )}
+          <div className="hero-overlay" />
+          {images.length === 0 && (
+            <div className="hero-bubbles">
+              <span />
+              <span />
+              <span />
+              <span />
             </div>
+          )}
+        </div>
 
-            <span className="hero-tag">
-              <Sparkles size={14} />
-              {settings.heroTag || 'Sparkling Clean, Guaranteed'}
-            </span>
+        <OffersBanner />
 
+        <div className="container hero-inner">
+          <div className="hero-copy">
             <h1 className="hero-title">{settings.heroTitle}</h1>
             <p className="hero-desc">{settings.heroDescription}</p>
 
             <div className="hero-actions">
-              <a href="#services-section" className="btn btn-primary btn-lg" onClick={scrollTo('services-section')}>
+              <a href="#services-section" className="btn btn-light btn-lg" onClick={scrollTo('services-section')}>
                 Explore services
                 <ArrowRight size={18} />
               </a>
-              <a href="#contact-section" className="btn btn-outline btn-lg" onClick={scrollTo('contact-section')}>
+              <a href="#contact-section" className="btn btn-glass btn-lg" onClick={scrollTo('contact-section')}>
                 Get a free quote
               </a>
             </div>
@@ -101,64 +118,32 @@ const Home = () => {
             </div>
           </div>
 
-          <div className="hero-visual">
-            <div className="hero-frame">
-              {images.length > 0 ? (
-                images.map((img, index) => (
-                  <div
+          {isCarousel && (
+            <div className="hero-controls">
+              <div className="hero-dots" role="tablist" aria-label="Hero images">
+                {images.map((_, index) => (
+                  <button
                     key={index}
-                    className={`hero-slide${index === currentImageIndex ? ' is-active' : ''}`}
-                    style={{ backgroundImage: `url(${img})` }}
-                    role="img"
-                    aria-label={`Allo Cleaning showcase ${index + 1}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={index === currentImageIndex}
+                    aria-label={`Show image ${index + 1}`}
+                    className={index === currentImageIndex ? 'is-active' : ''}
+                    onClick={() => setCurrentImageIndex(index)}
                   />
-                ))
-              ) : (
-                <div className="hero-placeholder">
-                  <div className="hero-bubble hero-bubble--a" aria-hidden="true" />
-                  <div className="hero-bubble hero-bubble--b" aria-hidden="true" />
-                  <div className="hero-bubble hero-bubble--c" aria-hidden="true" />
-                  <div className="hero-placeholder-content">
-                    <span className="hero-placeholder-icon"><Sparkles size={30} /></span>
-                    <strong>A fresher space starts here.</strong>
-                    <span>Deep cleans, regular upkeep and move-out magic — booked in seconds.</span>
-                  </div>
-                </div>
-              )}
+                ))}
+              </div>
 
-              {isCarousel && (
-                <div className="hero-dots" role="tablist" aria-label="Hero images">
-                  {images.map((_, index) => (
-                    <button
-                      key={index}
-                      type="button"
-                      role="tab"
-                      aria-selected={index === currentImageIndex}
-                      aria-label={`Show image ${index + 1}`}
-                      className={index === currentImageIndex ? 'is-active' : ''}
-                      onClick={() => setCurrentImageIndex(index)}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <div className="hero-float hero-float--top">
-              <span className="hero-float-icon"><ShieldCheck size={19} /></span>
-              <div>
-                <strong>Insured &amp; vetted</strong>
-                <small>Trusted, trained pros</small>
+              <div className="hero-arrows">
+                <button type="button" onClick={showPrevImage} aria-label="Previous image">
+                  <ChevronLeft size={20} />
+                </button>
+                <button type="button" onClick={showNextImage} aria-label="Next image">
+                  <ChevronRight size={20} />
+                </button>
               </div>
             </div>
-
-            <div className="hero-float hero-float--bottom">
-              <span className="hero-float-icon is-lime"><Leaf size={19} /></span>
-              <div>
-                <strong>Eco-friendly</strong>
-                <small>Safe for kids &amp; pets</small>
-              </div>
-            </div>
-          </div>
+          )}
         </div>
       </header>
 

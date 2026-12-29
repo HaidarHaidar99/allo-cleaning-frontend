@@ -42,7 +42,6 @@ const ManageSettings = () => {
     address: '',
     instagram: '',
     facebook: '',
-    heroTag: '',
     heroTitle: '',
     heroDescription: '',
     stat1Number: '',
@@ -78,7 +77,6 @@ const ManageSettings = () => {
         address: settings.address || '',
         instagram: settings.instagram || '',
         facebook: settings.facebook || '',
-        heroTag: settings.heroTag || '',
         heroTitle: settings.heroTitle || '',
         heroDescription: settings.heroDescription || '',
         stat1Number: settings.stat1Number || '',
@@ -412,20 +410,6 @@ const ManageSettings = () => {
               <p className="settings-section-desc">Personalize your main landing page titles, tagline descriptions, and the four animated KPI stats grids.</p>
               
               <div className="admin-form">
-                <div className="form-group">
-                  <label htmlFor="heroTag">Hero Badge Tagline</label>
-                  <input 
-                    type="text" 
-                    id="heroTag" 
-                    name="heroTag" 
-                    value={formData.heroTag} 
-                    onChange={handleChange} 
-                    className="form-control"
-                    placeholder="Sparkling Clean, Guaranteed"
-                    required
-                  />
-                </div>
-
                 <div className="form-group">
                   <label htmlFor="heroTitle">Hero Title Text</label>
                   <input 

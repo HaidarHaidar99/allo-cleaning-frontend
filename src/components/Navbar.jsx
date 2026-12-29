@@ -1,20 +1,24 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useFavorites } from '../context/FavoritesContext';
 import { useSettings } from '../context/SettingsContext';
-import { ShoppingCart, Menu, X, Search, Sun, Moon, Heart, ArrowRight, MessageCircle } from 'lucide-react';
+import {
+  ShoppingCart, Menu, X, Search, Sun, Moon, Heart, ArrowRight, MessageCircle,
+  House, Sparkles, ShoppingBag, Phone,
+} from 'lucide-react';
 import Logo from './Logo';
 import { getWhatsAppUrl } from '../lib/item';
 import '../styles/Navbar.css';
 
 const Navbar = () => {
-  const { cart } = useCart();
+  const { cartCount } = useCart();
   const { favorites } = useFavorites();
   const { settings } = useSettings();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [showMobileSearch, setShowMobileSearch] = useState(false);
+  const [cartBump, setCartBump] = useState(0);
+  const prevCartCount = useRef(cartCount);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -28,10 +32,21 @@ const Navbar = () => {
     localStorage.setItem('theme', darkMode ? 'dark' : 'light');
   }, [darkMode]);
 
-  // Close menus whenever the route (or hash section) changes
+  // Play the cart "bump" animation whenever the number of items grows
+  useEffect(() => {
+    if (cartCount > prevCartCount.current) {
+      setCartBump((n) => n + 1);
+      const timer = setTimeout(() => setCartBump(0), 720);
+      prevCartCount.current = cartCount;
+      return () => clearTimeout(timer);
+    }
+    prevCartCount.current = cartCount;
+    return undefined;
+  }, [cartCount]);
+
+  // Close the drawer whenever the route (or hash section) changes
   useEffect(() => {
     setMobileMenuOpen(false);
-    setShowMobileSearch(false);
   }, [location.pathname, location.hash]);
 
   // Lock page scroll while the mobile drawer is open
@@ -52,7 +67,7 @@ const Navbar = () => {
 
     const encoded = encodeURIComponent(query);
     closeMobileMenu();
-    setShowMobileSearch(false);
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     navigate(`/?search=${encoded}`, { replace: location.pathname === '/' && !location.search });
 
     // Wait for the home sections to render, then bring services into view
@@ -86,61 +101,19 @@ const Navbar = () => {
   );
 
   const navLinkClass = (active) => `nav-link${active ? ' is-active' : ''}`;
+  const bumpClass = cartBump ? ' is-bumping' : '';
 
-  const renderSectionLinks = () => (
-    <>
-      {activePages.services && (
-        <li>
-          <Link
-            to="/#services-section"
-            className={navLinkClass(isSection('#services-section'))}
-            onClick={(e) => handleNavClick('services-section', e)}
-          >
-            Services
-          </Link>
-        </li>
-      )}
-      {activePages.products && (
-        <li>
-          <Link
-            to="/#products-section"
-            className={navLinkClass(isSection('#products-section'))}
-            onClick={(e) => handleNavClick('products-section', e)}
-          >
-            Products
-          </Link>
-        </li>
-      )}
-      {activePages.contact && (
-        <li>
-          <Link
-            to="/#contact-section"
-            className={navLinkClass(isSection('#contact-section'))}
-            onClick={(e) => handleNavClick('contact-section', e)}
-          >
-            Contact
-          </Link>
-        </li>
-      )}
-    </>
-  );
+  const sectionLinks = [
+    activePages.services && { to: '/#services-section', label: 'Services', icon: <Sparkles size={18} />, active: isSection('#services-section') },
+    activePages.products && { to: '/#products-section', label: 'Products', icon: <ShoppingBag size={18} />, active: isSection('#products-section') },
+    activePages.contact && { to: '/#contact-section', label: 'Contact', icon: <Phone size={18} />, active: isSection('#contact-section') },
+  ].filter(Boolean);
 
   return (
     <nav className="navbar">
       <div className="container navbar-container">
         <div className="navbar-bar">
-          {/* Mobile hamburger */}
-          <button
-            type="button"
-            className="nav-burger"
-            onClick={() => setMobileMenuOpen((open) => !open)}
-            aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={mobileMenuOpen}
-          >
-            {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
-          </button>
-
-          <Logo onClick={closeMobileMenu} />
+          <Logo onClick={closeMobileMenu} className="nav-logo" />
 
           {/* Desktop links */}
           <ul className="nav-links">
@@ -149,7 +122,17 @@ const Navbar = () => {
                 <Link to="/" className={navLinkClass(isHome)}>Home</Link>
               </li>
             )}
-            {renderSectionLinks()}
+            {sectionLinks.map((link) => (
+              <li key={link.to}>
+                <Link
+                  to={link.to}
+                  className={navLinkClass(link.active)}
+                  onClick={(e) => handleNavClick(link.to.split('#')[1], e)}
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
           </ul>
 
           {/* Desktop actions */}
@@ -180,12 +163,14 @@ const Navbar = () => {
 
             <Link
               to="/cart"
-              className={`nav-icon-btn${location.pathname === '/cart' ? ' is-active' : ''}`}
-              aria-label={`Cart (${cart.length})`}
+              className={`nav-icon-btn${location.pathname === '/cart' ? ' is-active' : ''}${bumpClass}`}
+              aria-label={`Cart (${cartCount} items)`}
               title="Cart"
             >
-              <ShoppingCart size={19} />
-              {cart.length > 0 && <span className="nav-count">{cart.length}</span>}
+              <span className="nav-icon-wrap" key={cartBump}>
+                <ShoppingCart size={19} />
+                {cartCount > 0 && <span className="nav-count">{cartCount}</span>}
+              </span>
             </Link>
 
             <button
@@ -199,25 +184,29 @@ const Navbar = () => {
             </button>
           </div>
 
-          {/* Mobile actions */}
+          {/* Mobile actions: cart + menu */}
           <div className="nav-mobile-actions">
-            <button
-              type="button"
-              className="nav-icon-btn"
-              onClick={() => setShowMobileSearch((open) => !open)}
-              aria-label="Search"
-            >
-              <Search size={21} />
-            </button>
             <Link
               to="/cart"
-              className={`nav-icon-btn${location.pathname === '/cart' ? ' is-active' : ''}`}
-              aria-label={`Cart (${cart.length})`}
+              className={`nav-icon-btn nav-cart-mobile${location.pathname === '/cart' ? ' is-active' : ''}${bumpClass}`}
+              aria-label={`Cart (${cartCount} items)`}
               onClick={closeMobileMenu}
             >
-              <ShoppingCart size={21} />
-              {cart.length > 0 && <span className="nav-count">{cart.length}</span>}
+              <span className="nav-icon-wrap" key={cartBump}>
+                <ShoppingCart size={20} />
+                {cartCount > 0 && <span className="nav-count">{cartCount}</span>}
+              </span>
             </Link>
+
+            <button
+              type="button"
+              className={`nav-menu-btn${mobileMenuOpen ? ' is-open' : ''}`}
+              onClick={() => setMobileMenuOpen((open) => !open)}
+              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? <X size={21} /> : <Menu size={21} />}
+            </button>
           </div>
         </div>
       </div>
@@ -234,23 +223,49 @@ const Navbar = () => {
           </button>
         </div>
 
+        <form className="drawer-search" onSubmit={handleSearchSubmit} role="search">
+          <Search size={17} aria-hidden="true" />
+          <input
+            type="text"
+            placeholder="Search services or products..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            aria-label="Search services and products"
+          />
+          <button type="submit" aria-label="Search">
+            <ArrowRight size={15} />
+          </button>
+        </form>
+
         <ul className="drawer-links">
           {activePages.home && (
             <li>
-              <Link to="/" className={isHome ? 'is-active' : ''} onClick={closeMobileMenu}>Home</Link>
+              <Link to="/" className={isHome ? 'is-active' : ''} onClick={closeMobileMenu}>
+                <span className="drawer-link-label"><House size={18} /> Home</span>
+              </Link>
             </li>
           )}
-          {renderSectionLinks()}
+          {sectionLinks.map((link) => (
+            <li key={link.to}>
+              <Link
+                to={link.to}
+                className={link.active ? 'is-active' : ''}
+                onClick={(e) => handleNavClick(link.to.split('#')[1], e)}
+              >
+                <span className="drawer-link-label">{link.icon} {link.label}</span>
+              </Link>
+            </li>
+          ))}
           <li>
             <Link to="/favorites" className={location.pathname === '/favorites' ? 'is-active' : ''} onClick={closeMobileMenu}>
-              <span>Favorites</span>
+              <span className="drawer-link-label"><Heart size={18} /> Favorites</span>
               {favorites.length > 0 && <span className="nav-count nav-count--rose">{favorites.length}</span>}
             </Link>
           </li>
           <li>
             <Link to="/cart" className={location.pathname === '/cart' ? 'is-active' : ''} onClick={closeMobileMenu}>
-              <span>Cart</span>
-              {cart.length > 0 && <span className="nav-count">{cart.length}</span>}
+              <span className="drawer-link-label"><ShoppingCart size={18} /> Cart</span>
+              {cartCount > 0 && <span className="nav-count">{cartCount}</span>}
             </Link>
           </li>
         </ul>
@@ -266,36 +281,6 @@ const Navbar = () => {
           </a>
         </div>
       </aside>
-
-      {/* Mobile search overlay */}
-      {showMobileSearch && (
-        <div
-          className="mobile-search-overlay"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setShowMobileSearch(false);
-          }}
-        >
-          <form className="mobile-search-box" onSubmit={handleSearchSubmit} role="search">
-            <Search size={19} aria-hidden="true" />
-            <input
-              type="text"
-              placeholder="Search services or products..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              autoFocus
-              aria-label="Search services and products"
-            />
-            <button
-              type="button"
-              className="mobile-search-close"
-              onClick={() => setShowMobileSearch(false)}
-              aria-label="Close search"
-            >
-              <X size={18} />
-            </button>
-          </form>
-        </div>
-      )}
     </nav>
   );
 };

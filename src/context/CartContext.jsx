@@ -5,15 +5,30 @@ const CartContext = createContext();
 
 const STORAGE_KEY = 'allo_cleaning_cart';
 
+// Older carts stored plain items without a quantity — treat those as 1.
+const normalizeItems = (items) => {
+  if (!Array.isArray(items)) return [];
+  return items.map((item) => {
+    const qty = Number(item?.quantity);
+    return {
+      ...item,
+      quantity: Number.isInteger(qty) && qty > 0 ? Math.min(qty, 99) : 1,
+    };
+  });
+};
+
 const readStored = () => {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    const parsed = saved ? JSON.parse(saved) : [];
-    return Array.isArray(parsed) ? parsed : [];
+    return normalizeItems(saved ? JSON.parse(saved) : []);
   } catch {
     return [];
   }
 };
+
+const clampQty = (value) => Math.min(Math.max(1, value), 99);
+
+const quantityOf = (item) => (Number.isInteger(item?.quantity) && item.quantity > 0 ? item.quantity : 1);
 
 export const CartProvider = ({ children }) => {
   const [cart, setCart] = useState(readStored);
@@ -52,13 +67,42 @@ export const CartProvider = ({ children }) => {
     };
   }, []);
 
-  const addToCart = useCallback((item) => {
+  // Adds an item, or increases its quantity when it is already in the cart.
+  const addToCart = useCallback((item, quantity = 1) => {
+    const amount = clampQty(Number.parseInt(quantity, 10) || 1);
+
     setCart((prevCart) => {
-      if (prevCart.some((entry) => entry.id === item.id)) {
-        return prevCart;
+      const existing = prevCart.find((entry) => entry.id === item.id);
+      if (existing) {
+        return prevCart.map((entry) =>
+          entry.id === item.id
+            ? { ...entry, quantity: clampQty(quantityOf(entry) + amount) }
+            : entry
+        );
       }
-      return [...prevCart, item];
+      return [...prevCart, { ...item, quantity: amount }];
     });
+  }, []);
+
+  const incrementItem = useCallback((itemId) => {
+    setCart((prevCart) =>
+      prevCart.map((entry) =>
+        entry.id === itemId
+          ? { ...entry, quantity: clampQty(quantityOf(entry) + 1) }
+          : entry
+      )
+    );
+  }, []);
+
+  // Decrementing the last unit removes the item from the cart.
+  const decrementItem = useCallback((itemId) => {
+    setCart((prevCart) =>
+      prevCart.flatMap((entry) => {
+        if (entry.id !== itemId) return [entry];
+        const nextQty = quantityOf(entry) - 1;
+        return nextQty >= 1 ? [{ ...entry, quantity: nextQty }] : [];
+      })
+    );
   }, []);
 
   const removeFromCart = useCallback((itemId) => {
@@ -69,22 +113,43 @@ export const CartProvider = ({ children }) => {
     setCart([]);
   }, []);
 
-  const isInCart = useCallback((itemId) => {
-    return cart.some((entry) => entry.id === itemId);
-  }, [cart]);
+  // Returns 0 for items that are not in the cart.
+  const getQuantity = useCallback(
+    (itemId) => {
+      const entry = cart.find((cartItem) => cartItem.id === itemId);
+      return entry ? quantityOf(entry) : 0;
+    },
+    [cart]
+  );
 
-  const cartTotal = useMemo(() => {
-    return cart.reduce((total, item) => total + (parseFloat(item.price) || 0), 0);
-  }, [cart]);
+  const isInCart = useCallback(
+    (itemId) => cart.some((entry) => entry.id === itemId),
+    [cart]
+  );
+
+  // Total number of units (used for the navbar badge)
+  const cartCount = useMemo(
+    () => cart.reduce((total, item) => total + quantityOf(item), 0),
+    [cart]
+  );
+
+  const cartTotal = useMemo(
+    () => cart.reduce((total, item) => total + (parseFloat(item.price) || 0) * quantityOf(item), 0),
+    [cart]
+  );
 
   const value = useMemo(() => ({
     cart,
     addToCart,
+    incrementItem,
+    decrementItem,
     removeFromCart,
     clearCart,
     isInCart,
+    getQuantity,
+    cartCount,
     cartTotal,
-  }), [cart, addToCart, removeFromCart, clearCart, isInCart, cartTotal]);
+  }), [cart, addToCart, incrementItem, decrementItem, removeFromCart, clearCart, isInCart, getQuantity, cartCount, cartTotal]);
 
   return (
     <CartContext.Provider value={value}>

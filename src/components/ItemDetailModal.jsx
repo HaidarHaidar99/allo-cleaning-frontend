@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Heart, MessageCircle, ShoppingBag, Check } from 'lucide-react';
+import { X, Heart, MessageCircle, ShoppingBag, Minus, Plus } from 'lucide-react';
 import { useFavorites } from '../context/FavoritesContext';
 import { useCart } from '../context/CartContext';
 import { useSettings } from '../context/SettingsContext';
@@ -8,7 +8,7 @@ import { FALLBACK_IMAGE, formatPrice, getItemImage, hasPrice, openWhatsApp } fro
 
 const ItemDetailModal = ({ item, isProduct = false, onClose }) => {
   const { toggleFavorite, isFavorite } = useFavorites();
-  const { addToCart, removeFromCart, isInCart } = useCart();
+  const { addToCart, incrementItem, decrementItem, getQuantity } = useCart();
   const { settings } = useSettings();
 
   // Lock body scroll and close on Escape while the dialog is mounted
@@ -31,7 +31,7 @@ const ItemDetailModal = ({ item, isProduct = false, onClose }) => {
 
   const { id, name, category, description } = item;
   const favorited = isFavorite(id);
-  const inCart = isInCart(id);
+  const quantity = getQuantity(id);
   const kindLabel = isProduct ? 'product' : 'service';
 
   const handleContactUs = () => {
@@ -87,13 +87,31 @@ const ItemDetailModal = ({ item, isProduct = false, onClose }) => {
 
           <div className="item-modal-actions">
             {isProduct && (
-              inCart ? (
-                <button type="button" className="btn btn-outline btn-block" onClick={() => removeFromCart(id)}>
-                  <Check size={17} />
-                  In cart — tap to remove
-                </button>
+              quantity > 0 ? (
+                <div className="item-modal-qty">
+                  <span>In your cart</span>
+                  <div className="qty-stepper qty-stepper--lg" role="group" aria-label={`Quantity of ${name}`}>
+                    <button
+                      type="button"
+                      className="qty-btn"
+                      onClick={() => decrementItem(id)}
+                      aria-label={quantity === 1 ? `Remove ${name} from cart` : 'Decrease quantity'}
+                    >
+                      <Minus size={16} strokeWidth={2.6} />
+                    </button>
+                    <span className="qty-value" key={quantity}>{quantity}</span>
+                    <button
+                      type="button"
+                      className="qty-btn qty-btn--plus"
+                      onClick={() => incrementItem(id)}
+                      aria-label="Increase quantity"
+                    >
+                      <Plus size={16} strokeWidth={2.6} />
+                    </button>
+                  </div>
+                </div>
               ) : (
-                <button type="button" className="btn btn-primary btn-block" onClick={() => addToCart(item)}>
+                <button type="button" className="btn btn-primary btn-block" onClick={() => addToCart(item, 1)}>
                   <ShoppingBag size={17} />
                   Add to cart
                 </button>
