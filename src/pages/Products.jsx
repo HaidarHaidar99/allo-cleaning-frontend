@@ -5,7 +5,7 @@ import '../styles/Services.css';
 
 const Products = ({ embedded = false }) => {
   if (embedded) {
-    return <CatalogBrowser kind="product" />;
+    return <CatalogBrowser kind="product" preview />;
   }
 
   return (

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
-  ArrowLeft, ArrowRight, BadgeCheck, CalendarCheck, Check, ChevronRight,
+  ArrowLeft, ArrowRight, BadgeCheck, ChevronRight,
   Leaf, MessageCircle, ShieldCheck, Sparkles, Star, AlertCircle, RotateCcw,
 } from 'lucide-react';
 import { useSettings } from '../context/SettingsContext';
@@ -10,28 +10,6 @@ import { FALLBACK_IMAGE, getItemImage, openWhatsApp } from '../lib/item';
 import ServiceCard from '../components/ServiceCard';
 import '../styles/Services.css';
 import '../styles/ServiceDetail.css';
-
-const INCLUDED = [
-  'Vetted, background-checked professionals',
-  'Eco-friendly products safe for kids and pets',
-  'All equipment and supplies brought by our team',
-  'Free re-clean if you are not happy within 24 hours',
-];
-
-const STEPS = [
-  {
-    title: 'Tell us about your space',
-    text: 'Send a message with the service you need, the size of the space and any focus areas.',
-  },
-  {
-    title: 'Get your quote and time slot',
-    text: 'We confirm the price and pick a day and time that fits your schedule.',
-  },
-  {
-    title: 'Relax while we clean',
-    text: 'Our fully equipped, insured team arrives on time and leaves the place spotless.',
-  },
-];
 
 const ServiceDetail = () => {
   const { serviceId } = useParams();
@@ -189,51 +167,6 @@ Thank you.`;
               Professional service
             </span>
           </div>
-        </section>
-
-        {/* What's included */}
-        <section className="sd-section sd-included">
-          <div className="sd-included-head">
-            <span className="eyebrow">
-              <Check size={13} />
-              What&rsquo;s included
-            </span>
-            <h2 className="section-title">
-              Every booking comes with the <span className="accent">Allo standard</span>
-            </h2>
-          </div>
-
-          <ul className="sd-included-grid">
-            {INCLUDED.map((item) => (
-              <li key={item}>
-                <span className="sd-check" aria-hidden="true"><Check size={16} strokeWidth={2.8} /></span>
-                {item}
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {/* How it works */}
-        <section className="sd-section sd-how">
-          <div className="section-head">
-            <span className="eyebrow">
-              <CalendarCheck size={13} />
-              How it works
-            </span>
-            <h2 className="section-title">
-              From message to <span className="accent">spotless</span> in three steps
-            </h2>
-          </div>
-
-          <ol className="sd-steps">
-            {STEPS.map((step, index) => (
-              <li key={step.title}>
-                <span className="sd-step-num">0{index + 1}</span>
-                <h3>{step.title}</h3>
-                <p>{step.text}</p>
-              </li>
-            ))}
-          </ol>
         </section>
 
         {/* CTA band */}

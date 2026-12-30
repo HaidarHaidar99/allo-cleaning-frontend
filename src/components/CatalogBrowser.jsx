@@ -1,21 +1,27 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { PackageSearch, RotateCcw, AlertCircle, SearchX, X } from 'lucide-react';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { PackageSearch, RotateCcw, AlertCircle, SearchX, X, ArrowRight } from 'lucide-react';
 import ServiceCard from './ServiceCard';
 import ProductCard from './ProductCard';
 import { getProducts, getServices } from '../lib/api';
+import { useMediaQuery } from '../lib/useMediaQuery';
 
-// Services are shown as a large 2-column grid with no filters, sorting or
-// favorites — each card opens its own full detail page. Products keep the
-// category chips + sort toolbar.
-const PRODUCT_PAGE_SIZE = 6;
-const SERVICE_PAGE_SIZE = 4;
+// Home preview limits: 3 products / 2 services on desktop, 1 of each on mobile.
+// When there are more items than the limit, a "View all" button links to the
+// full listing page (/products or /services), which shows everything.
+const PRODUCT_DESKTOP_LIMIT = 3;
+const SERVICE_DESKTOP_LIMIT = 2;
+const MOBILE_LIMIT = 1;
 
-const CatalogBrowser = ({ kind = 'service' }) => {
+const CatalogBrowser = ({ kind = 'service', preview = false }) => {
   const isProduct = kind === 'product';
   const label = isProduct ? 'product' : 'service';
   const labelPlural = isProduct ? 'Products' : 'Services';
-  const pageSize = isProduct ? PRODUCT_PAGE_SIZE : SERVICE_PAGE_SIZE;
+  const isMobile = useMediaQuery('(max-width: 760px)');
+
+  const previewLimit = isProduct
+    ? (isMobile ? MOBILE_LIMIT : PRODUCT_DESKTOP_LIMIT)
+    : (isMobile ? MOBILE_LIMIT : SERVICE_DESKTOP_LIMIT);
 
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -23,7 +29,6 @@ const CatalogBrowser = ({ kind = 'service' }) => {
   const [reloadKey, setReloadKey] = useState(0);
   const [category, setCategory] = useState('All');
   const [sortBy, setSortBy] = useState('recommended');
-  const [visibleCount, setVisibleCount] = useState(pageSize);
 
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -123,13 +128,14 @@ const CatalogBrowser = ({ kind = 'service' }) => {
     return list;
   }, [items, isProduct, category, searchQuery, sortBy]);
 
-  // Reset pagination whenever the result set changes shape
-  useEffect(() => {
-    setVisibleCount(pageSize);
-  }, [category, searchQuery, sortBy, items, pageSize]);
+  const visibleItems = preview ? filteredItems.slice(0, previewLimit) : filteredItems;
+  const previewHasMore = preview && filteredItems.length > previewLimit;
 
-  const visibleItems = filteredItems.slice(0, visibleCount);
-  const remaining = filteredItems.length - visibleItems.length;
+  const viewAllHref = `/${isProduct ? 'products' : 'services'}${
+    searchQuery ? `?search=${encodeURIComponent(searchQuery)}` : ''
+  }`;
+
+  const skeletonCount = preview ? previewLimit : 6;
 
   const clearSearch = () => {
     navigate(location.pathname, { replace: true });
@@ -148,7 +154,7 @@ const CatalogBrowser = ({ kind = 'service' }) => {
         aria-busy="true"
         aria-label={`Loading ${labelPlural.toLowerCase()}`}
       >
-        {Array.from({ length: isProduct ? 6 : 4 }).map((_, index) => (
+        {Array.from({ length: skeletonCount }).map((_, index) => (
           <div className="skeleton-card" key={index}>
             <div className="sk sk-media" />
             <div className="sk-body">
@@ -254,15 +260,12 @@ const CatalogBrowser = ({ kind = 'service' }) => {
             )}
           </div>
 
-          {remaining > 0 && (
-            <div className="catalog-more">
-              <button
-                type="button"
-                className="btn btn-outline"
-                onClick={() => setVisibleCount((count) => count + pageSize)}
-              >
-                Show more {labelPlural.toLowerCase()}
-              </button>
+          {previewHasMore && (
+            <div className="catalog-view-all">
+              <Link to={viewAllHref} className="btn btn-outline">
+                View all {labelPlural.toLowerCase()}
+                <ArrowRight size={17} />
+              </Link>
               <small>Showing {visibleItems.length} of {filteredItems.length}</small>
             </div>
           )}

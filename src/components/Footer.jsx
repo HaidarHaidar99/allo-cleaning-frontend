@@ -85,6 +85,7 @@ const Footer = () => {
                 <li><Link to="/favorites">Favorites</Link></li>
                 <li><Link to="/cart">Cart &amp; bookings</Link></li>
                 <li><Link to="/services">All services</Link></li>
+                <li><Link to="/products">All products</Link></li>
                 <li><Link to="/contact">Get a quote</Link></li>
               </ul>
             </div>
