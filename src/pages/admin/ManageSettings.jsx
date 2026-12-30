@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import { useSettings } from '../../context/SettingsContext';
+import { isVideoSource } from '../../lib/item';
 import { 
   Settings, Save, Globe, Smartphone, Mail, MapPin, 
   Layout, Star, MessageSquare, AlertCircle, Check, Camera, Image as ImageIcon, Eye, EyeOff, Plus
@@ -453,7 +454,7 @@ const ManageSettings = () => {
                 </div>
 
                 <div className="form-group full-width">
-                  <label>Hero Background Image Slots (Base64 compressed)</label>
+                  <label>Hero Media Slots (upload an image, or paste an image / video URL — .mp4, .webm)</label>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '15px', marginTop: '10px' }}>
                     {/* Slot 1 */}
                     <div style={{ backgroundColor: 'var(--admin-bg)', border: '1px solid var(--admin-border)', borderRadius: '8px', padding: '12px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
@@ -468,9 +469,21 @@ const ManageSettings = () => {
                         <ImageIcon size={20} style={{ color: 'var(--admin-text-muted)', marginBottom: '4px' }} />
                         <span style={{ fontSize: '0.65rem', fontWeight: 'bold' }}>{formData.heroImageBase64 ? 'Change' : 'Upload'}</span>
                       </div>
+                      <input
+                        type="text"
+                        value={formData.heroImageBase64.startsWith('data:') ? '' : formData.heroImageBase64}
+                        onChange={(e) => setFormData(prev => ({ ...prev, heroImageBase64: e.target.value.trim() }))}
+                        placeholder="…or paste image / video URL"
+                        className="form-control"
+                        style={{ marginTop: '8px', fontSize: '0.72rem', padding: '8px 10px', width: '100%' }}
+                      />
                       {formData.heroImageBase64 && (
                         <div style={{ marginTop: '8px', width: '100%', position: 'relative', textAlign: 'center' }}>
-                          <img src={formData.heroImageBase64} alt="Preview 1" style={{ width: '100%', height: '60px', borderRadius: '4px', objectFit: 'cover' }} />
+                          {isVideoSource(formData.heroImageBase64) ? (
+                            <span style={{ display: 'inline-block', fontSize: '0.68rem', fontWeight: 700, padding: '6px 8px', borderRadius: '6px', backgroundColor: 'var(--admin-primary-light, rgba(14,165,233,0.12))' }}>Video ready — plays in the hero</span>
+                          ) : (
+                            <img src={formData.heroImageBase64} alt="Preview 1" style={{ width: '100%', height: '60px', borderRadius: '4px', objectFit: 'cover' }} />
+                          )}
                           <button type="button" onClick={() => setFormData(prev => ({ ...prev, heroImageBase64: '' }))} style={{ position: 'absolute', top: '2px', right: '2px', backgroundColor: '#ef4444', color: '#ffffff', border: 'none', borderRadius: '50%', width: '16px', height: '16px', fontSize: '9px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>×</button>
                         </div>
                       )}
@@ -489,9 +502,21 @@ const ManageSettings = () => {
                         <ImageIcon size={20} style={{ color: 'var(--admin-text-muted)', marginBottom: '4px' }} />
                         <span style={{ fontSize: '0.65rem', fontWeight: 'bold' }}>{formData.heroImage2 ? 'Change' : 'Upload'}</span>
                       </div>
+                      <input
+                        type="text"
+                        value={formData.heroImage2.startsWith('data:') ? '' : formData.heroImage2}
+                        onChange={(e) => setFormData(prev => ({ ...prev, heroImage2: e.target.value.trim() }))}
+                        placeholder="…or paste image / video URL"
+                        className="form-control"
+                        style={{ marginTop: '8px', fontSize: '0.72rem', padding: '8px 10px', width: '100%' }}
+                      />
                       {formData.heroImage2 && (
                         <div style={{ marginTop: '8px', width: '100%', position: 'relative', textAlign: 'center' }}>
-                          <img src={formData.heroImage2} alt="Preview 2" style={{ width: '100%', height: '60px', borderRadius: '4px', objectFit: 'cover' }} />
+                          {isVideoSource(formData.heroImage2) ? (
+                            <span style={{ display: 'inline-block', fontSize: '0.68rem', fontWeight: 700, padding: '6px 8px', borderRadius: '6px', backgroundColor: 'var(--admin-primary-light, rgba(14,165,233,0.12))' }}>Video ready — plays in the hero</span>
+                          ) : (
+                            <img src={formData.heroImage2} alt="Preview 2" style={{ width: '100%', height: '60px', borderRadius: '4px', objectFit: 'cover' }} />
+                          )}
                           <button type="button" onClick={() => setFormData(prev => ({ ...prev, heroImage2: '' }))} style={{ position: 'absolute', top: '2px', right: '2px', backgroundColor: '#ef4444', color: '#ffffff', border: 'none', borderRadius: '50%', width: '16px', height: '16px', fontSize: '9px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>×</button>
                         </div>
                       )}
@@ -510,9 +535,21 @@ const ManageSettings = () => {
                         <ImageIcon size={20} style={{ color: 'var(--admin-text-muted)', marginBottom: '4px' }} />
                         <span style={{ fontSize: '0.65rem', fontWeight: 'bold' }}>{formData.heroImage3 ? 'Change' : 'Upload'}</span>
                       </div>
+                      <input
+                        type="text"
+                        value={formData.heroImage3.startsWith('data:') ? '' : formData.heroImage3}
+                        onChange={(e) => setFormData(prev => ({ ...prev, heroImage3: e.target.value.trim() }))}
+                        placeholder="…or paste image / video URL"
+                        className="form-control"
+                        style={{ marginTop: '8px', fontSize: '0.72rem', padding: '8px 10px', width: '100%' }}
+                      />
                       {formData.heroImage3 && (
                         <div style={{ marginTop: '8px', width: '100%', position: 'relative', textAlign: 'center' }}>
-                          <img src={formData.heroImage3} alt="Preview 3" style={{ width: '100%', height: '60px', borderRadius: '4px', objectFit: 'cover' }} />
+                          {isVideoSource(formData.heroImage3) ? (
+                            <span style={{ display: 'inline-block', fontSize: '0.68rem', fontWeight: 700, padding: '6px 8px', borderRadius: '6px', backgroundColor: 'var(--admin-primary-light, rgba(14,165,233,0.12))' }}>Video ready — plays in the hero</span>
+                          ) : (
+                            <img src={formData.heroImage3} alt="Preview 3" style={{ width: '100%', height: '60px', borderRadius: '4px', objectFit: 'cover' }} />
+                          )}
                           <button type="button" onClick={() => setFormData(prev => ({ ...prev, heroImage3: '' }))} style={{ position: 'absolute', top: '2px', right: '2px', backgroundColor: '#ef4444', color: '#ffffff', border: 'none', borderRadius: '50%', width: '16px', height: '16px', fontSize: '9px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>×</button>
                         </div>
                       )}

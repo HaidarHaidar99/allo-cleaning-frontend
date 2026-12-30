@@ -1,5 +1,5 @@
 import React, { createContext, useState, useEffect, useContext, useMemo, useCallback } from 'react';
-import { getServices, getProducts } from '../lib/api';
+import { getProducts } from '../lib/api';
 
 const FavoritesContext = createContext();
 
@@ -26,20 +26,18 @@ export const FavoritesProvider = ({ children }) => {
     }
   }, [favorites]);
 
-  // Remove saved items that no longer exist in the catalog. Shares the
-  // in-memory catalog cache with CartProvider and the page components, so
-  // this does not trigger another full download.
+  // Remove saved items that no longer exist in the catalog. Only products are
+  // favoritable now, so this also clears service entries saved by older
+  // versions of the site. Shares the in-memory catalog cache with the page.
   useEffect(() => {
     let cancelled = false;
 
-    Promise.all([getServices().catch(() => null), getProducts().catch(() => null)])
-      .then(([services, products]) => {
-        if (cancelled || !Array.isArray(services) || !Array.isArray(products)) return;
+    getProducts()
+      .catch(() => null)
+      .then((products) => {
+        if (cancelled || !Array.isArray(products)) return;
 
-        const validIds = new Set([
-          ...services.map((item) => item.id),
-          ...products.map((item) => item.id),
-        ]);
+        const validIds = new Set(products.map((item) => item.id));
 
         setFavorites((prev) => {
           const next = prev.filter((item) => validIds.has(item.id));

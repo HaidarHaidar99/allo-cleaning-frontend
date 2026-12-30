@@ -24,3 +24,59 @@
     padding-bottom: 24px;
   }
 }
+
+/* Large 2-column grid for services (no filter toolbar) */
+.catalog-grid.catalog-grid--services {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+}
+
+@media (max-width: 1024px) {
+  .catalog-grid.catalog-grid--services {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+  }
+}
+
+@media (max-width: 760px) {
+  .catalog-grid.catalog-grid--services {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
+
+/* Active search summary (shown above the results when ?search= is in the URL) */
+.catalog-search-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  width: 100%;
+  margin-bottom: 22px;
+  padding: 9px 10px 9px 18px;
+  border-radius: var(--r-pill);
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.catalog-search-note button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--heading);
+  font-size: 0.8rem;
+  font-weight: 700;
+  border: 1px solid var(--line);
+  transition: all var(--t-fast);
+}
+
+.catalog-search-note button:hover {
+  border-color: var(--brand);
+  color: var(--brand-strong);
+}

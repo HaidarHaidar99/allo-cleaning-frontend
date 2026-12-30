@@ -19,6 +19,7 @@ import { SettingsProvider, useSettings } from './context/SettingsContext';
 // Public Pages
 import Home from './pages/Home';
 import Services from './pages/Services';
+import ServiceDetail from './pages/ServiceDetail';
 import Favorites from './pages/Favorites';
 import Cart from './pages/Cart';
 import Contact from './pages/Contact';
@@ -139,6 +140,11 @@ function App() {
                   <Route path="services" element={
                     <PageVisibilityGuard pageKey="services">
                       <Services />
+                    </PageVisibilityGuard>
+                  } />
+                  <Route path="services/:serviceId" element={
+                    <PageVisibilityGuard pageKey="services">
+                      <ServiceDetail />
                     </PageVisibilityGuard>
                   } />
                   <Route path="favorites" element={<Favorites />} />

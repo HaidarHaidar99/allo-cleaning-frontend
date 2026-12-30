@@ -14,6 +14,12 @@ export function getItemImage(item) {
   return FALLBACK_IMAGE;
 }
 
+// True when a hero media source points to a video file instead of an image.
+export function isVideoSource(src) {
+  if (typeof src !== 'string') return false;
+  return src.startsWith('data:video/') || /\.(mp4|webm|mov|m4v|ogv)(\?|#|$)/i.test(src);
+}
+
 export function hasPrice(item) {
   const value = parseFloat(item?.price);
   return Number.isFinite(value) && value > 0;

@@ -1,16 +1,21 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { PackageSearch, RotateCcw, AlertCircle, SearchX } from 'lucide-react';
+import { PackageSearch, RotateCcw, AlertCircle, SearchX, X } from 'lucide-react';
 import ServiceCard from './ServiceCard';
 import ProductCard from './ProductCard';
 import { getProducts, getServices } from '../lib/api';
 
-const PAGE_SIZE = 6;
+// Services are shown as a large 2-column grid with no filters, sorting or
+// favorites — each card opens its own full detail page. Products keep the
+// category chips + sort toolbar.
+const PRODUCT_PAGE_SIZE = 6;
+const SERVICE_PAGE_SIZE = 4;
 
 const CatalogBrowser = ({ kind = 'service' }) => {
   const isProduct = kind === 'product';
   const label = isProduct ? 'product' : 'service';
   const labelPlural = isProduct ? 'Products' : 'Services';
+  const pageSize = isProduct ? PRODUCT_PAGE_SIZE : SERVICE_PAGE_SIZE;
 
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -18,7 +23,7 @@ const CatalogBrowser = ({ kind = 'service' }) => {
   const [reloadKey, setReloadKey] = useState(0);
   const [category, setCategory] = useState('All');
   const [sortBy, setSortBy] = useState('recommended');
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [visibleCount, setVisibleCount] = useState(pageSize);
 
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -52,8 +57,9 @@ const CatalogBrowser = ({ kind = 'service' }) => {
     return () => { cancelled = true; };
   }, [isProduct, labelPlural, reloadKey]);
 
-  // Category chips derived from the data
+  // Category chips (products only)
   const categories = useMemo(() => {
+    if (!isProduct) return ['All'];
     const unique = new Set();
     items.forEach((item) => {
       if (item.category && String(item.category).trim()) {
@@ -61,7 +67,7 @@ const CatalogBrowser = ({ kind = 'service' }) => {
       }
     });
     return ['All', ...Array.from(unique)];
-  }, [items]);
+  }, [items, isProduct]);
 
   // If the selected category disappears (e.g. after a refresh), fall back to All
   useEffect(() => {
@@ -73,7 +79,7 @@ const CatalogBrowser = ({ kind = 'service' }) => {
   const filteredItems = useMemo(() => {
     let list = [...items];
 
-    if (category !== 'All') {
+    if (isProduct && category !== 'All') {
       list = list.filter((item) => String(item.category || '').trim() === category);
     }
 
@@ -86,56 +92,63 @@ const CatalogBrowser = ({ kind = 'service' }) => {
       );
     }
 
-    const priceOf = (item) => {
-      const value = parseFloat(item.price);
-      return Number.isFinite(value) ? value : 0;
-    };
-    const nameOf = (item) => String(item.name || '').toLowerCase();
+    if (isProduct) {
+      const priceOf = (item) => {
+        const value = parseFloat(item.price);
+        return Number.isFinite(value) ? value : 0;
+      };
+      const nameOf = (item) => String(item.name || '').toLowerCase();
 
-    switch (sortBy) {
-      case 'price-asc':
-        list.sort((a, b) => priceOf(a) - priceOf(b));
-        break;
-      case 'price-desc':
-        list.sort((a, b) => priceOf(b) - priceOf(a));
-        break;
-      case 'name-asc':
-        list.sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
-        break;
-      case 'name-desc':
-        list.sort((a, b) => nameOf(b).localeCompare(nameOf(a)));
-        break;
-      case 'newest':
-        list.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
-        break;
-      default:
-        break;
+      switch (sortBy) {
+        case 'price-asc':
+          list.sort((a, b) => priceOf(a) - priceOf(b));
+          break;
+        case 'price-desc':
+          list.sort((a, b) => priceOf(b) - priceOf(a));
+          break;
+        case 'name-asc':
+          list.sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
+          break;
+        case 'name-desc':
+          list.sort((a, b) => nameOf(b).localeCompare(nameOf(a)));
+          break;
+        case 'newest':
+          list.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+          break;
+        default:
+          break;
+      }
     }
 
     return list;
-  }, [items, category, searchQuery, sortBy]);
+  }, [items, isProduct, category, searchQuery, sortBy]);
 
   // Reset pagination whenever the result set changes shape
   useEffect(() => {
-    setVisibleCount(PAGE_SIZE);
-  }, [category, searchQuery, sortBy, items]);
+    setVisibleCount(pageSize);
+  }, [category, searchQuery, sortBy, items, pageSize]);
 
   const visibleItems = filteredItems.slice(0, visibleCount);
   const remaining = filteredItems.length - visibleItems.length;
-  const hasActiveFilters = category !== 'All' || sortBy !== 'recommended' || Boolean(searchQuery);
+
+  const clearSearch = () => {
+    navigate(location.pathname, { replace: true });
+  };
 
   const resetFilters = () => {
     setCategory('All');
     setSortBy('recommended');
-    if (searchQuery) {
-      navigate(location.pathname, { replace: true });
-    }
+    if (searchQuery) clearSearch();
   };
 
   if (loading) {
     return (
-      <div className="catalog-grid" aria-busy="true" aria-label={`Loading ${labelPlural.toLowerCase()}`}>
-        {Array.from({ length: 6 }).map((_, index) => (
+      <div
+        className={`catalog-grid${isProduct ? '' : ' catalog-grid--services'}`}
+        aria-busy="true"
+        aria-label={`Loading ${labelPlural.toLowerCase()}`}
+      >
+        {Array.from({ length: isProduct ? 6 : 4 }).map((_, index) => (
           <div className="skeleton-card" key={index}>
             <div className="sk sk-media" />
             <div className="sk-body">
@@ -182,44 +195,58 @@ const CatalogBrowser = ({ kind = 'service' }) => {
 
   return (
     <>
-      <div className="catalog-toolbar">
-        <div className="chip-row" role="group" aria-label={`Filter ${labelPlural.toLowerCase()} by category`}>
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              className={`filter-chip${category === cat ? ' is-active' : ''}`}
-              onClick={() => setCategory(cat)}
-              aria-pressed={category === cat}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
+      {isProduct && (
+        <div className="catalog-toolbar">
+          <div className="chip-row" role="group" aria-label="Filter products by category">
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                className={`filter-chip${category === cat ? ' is-active' : ''}`}
+                onClick={() => setCategory(cat)}
+                aria-pressed={category === cat}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
 
-        <div className="catalog-tools">
-          <span className="catalog-count" aria-live="polite">
-            {filteredItems.length} {filteredItems.length === 1 ? label : labelPlural.toLowerCase()}
-          </span>
-          <select
-            className="sort-select"
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
-            aria-label={`Sort ${labelPlural.toLowerCase()}`}
-          >
-            <option value="recommended">Recommended</option>
-            <option value="newest">Newest first</option>
-            {isProduct && <option value="price-asc">Price: Low to High</option>}
-            {isProduct && <option value="price-desc">Price: High to Low</option>}
-            <option value="name-asc">Name: A to Z</option>
-            <option value="name-desc">Name: Z to A</option>
-          </select>
+          <div className="catalog-tools">
+            <span className="catalog-count" aria-live="polite">
+              {filteredItems.length} {filteredItems.length === 1 ? label : labelPlural.toLowerCase()}
+            </span>
+            <select
+              className="sort-select"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              aria-label="Sort products"
+            >
+              <option value="recommended">Recommended</option>
+              <option value="newest">Newest first</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="name-asc">Name: A to Z</option>
+              <option value="name-desc">Name: Z to A</option>
+            </select>
+          </div>
         </div>
-      </div>
+      )}
+
+      {searchQuery && (
+        <div className="catalog-search-note">
+          <span>
+            {filteredItems.length} {filteredItems.length === 1 ? 'result' : 'results'} for “{searchQuery}”
+          </span>
+          <button type="button" onClick={clearSearch}>
+            <X size={14} />
+            Clear search
+          </button>
+        </div>
+      )}
 
       {filteredItems.length > 0 ? (
         <>
-          <div className="catalog-grid">
+          <div className={`catalog-grid${isProduct ? '' : ' catalog-grid--services'}`}>
             {visibleItems.map((item) =>
               isProduct
                 ? <ProductCard key={item.id} product={item} />
@@ -232,9 +259,9 @@ const CatalogBrowser = ({ kind = 'service' }) => {
               <button
                 type="button"
                 className="btn btn-outline"
-                onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
+                onClick={() => setVisibleCount((count) => count + pageSize)}
               >
-                Show more
+                Show more {labelPlural.toLowerCase()}
               </button>
               <small>Showing {visibleItems.length} of {filteredItems.length}</small>
             </div>
@@ -248,17 +275,15 @@ const CatalogBrowser = ({ kind = 'service' }) => {
           <h3>No {labelPlural.toLowerCase()} match your search</h3>
           <p>
             {searchQuery
-              ? `Nothing matched “${searchQuery}”. Try a different word or clear your filters.`
+              ? `Nothing matched “${searchQuery}”. Try a different word or clear the search.`
               : 'We could not find anything matching the selected filters. Try resetting them.'}
           </p>
-          {hasActiveFilters && (
-            <div className="empty-state-actions">
-              <button type="button" className="btn btn-primary btn-small" onClick={resetFilters}>
-                <RotateCcw size={15} />
-                Reset filters
-              </button>
-            </div>
-          )}
+          <div className="empty-state-actions">
+            <button type="button" className="btn btn-primary btn-small" onClick={resetFilters}>
+              <RotateCcw size={15} />
+              {searchQuery ? 'Clear search' : 'Reset filters'}
+            </button>
+          </div>
         </div>
       )}
     </>

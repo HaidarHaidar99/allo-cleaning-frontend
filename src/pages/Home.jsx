@@ -9,37 +9,40 @@ import Products from './Products';
 import Contact from './Contact';
 import OffersBanner from '../components/OffersBanner';
 import { useSettings } from '../context/SettingsContext';
-import { getWhatsAppUrl } from '../lib/item';
+import { getWhatsAppUrl, isVideoSource } from '../lib/item';
 import '../styles/Home.css';
 
 const Home = () => {
   const { settings } = useSettings();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
-  // Hero images come only from admin settings
-  const images = useMemo(() => {
-    return [settings.heroImageBase64, settings.heroImage2, settings.heroImage3].filter(Boolean);
+  // Hero media (images or videos) come only from admin settings
+  const slides = useMemo(() => {
+    return [settings.heroImageBase64, settings.heroImage2, settings.heroImage3]
+      .filter(Boolean)
+      .map((src) => ({ src, isVideo: isVideoSource(src) }));
   }, [settings.heroImageBase64, settings.heroImage2, settings.heroImage3]);
 
-  const isCarousel = images.length > 1;
+  const slideCount = slides.length;
+  const isCarousel = slideCount > 1;
 
   useEffect(() => {
     if (!isCarousel) return undefined;
 
     const interval = setInterval(() => {
-      setCurrentImageIndex((prev) => (prev + 1) % images.length);
-    }, 5000);
+      setCurrentImageIndex((prev) => (prev + 1) % slideCount);
+    }, 6000);
 
     return () => clearInterval(interval);
-  }, [isCarousel, images.length]);
+  }, [isCarousel, slideCount]);
 
   // Keep the active slide valid if the admin changes images
   useEffect(() => {
-    if (currentImageIndex >= images.length) setCurrentImageIndex(0);
-  }, [currentImageIndex, images.length]);
+    if (currentImageIndex >= slideCount) setCurrentImageIndex(0);
+  }, [currentImageIndex, slideCount]);
 
-  const showNextImage = () => setCurrentImageIndex((prev) => (prev + 1) % images.length);
-  const showPrevImage = () => setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length);
+  const showNextImage = () => setCurrentImageIndex((prev) => (prev + 1) % slideCount);
+  const showPrevImage = () => setCurrentImageIndex((prev) => (prev - 1 + slideCount) % slideCount);
 
   const activePages = settings?.activePages || { home: true, products: true, services: true, contact: true };
 
@@ -66,19 +69,44 @@ const Home = () => {
       {/* 1. Hero — full-bleed background carousel */}
       <header className="hero">
         <div className="hero-stage" aria-hidden="true">
-          {images.length > 0 ? (
-            images.map((img, index) => (
+          {slideCount > 0 ? (
+            slides.map((slide, index) => (
               <div
-                key={index}
+                key={`${index}-${slide.isVideo ? 'v' : 'i'}`}
                 className={`hero-slide${index === currentImageIndex ? ' is-active' : ''}`}
-                style={{ backgroundImage: `url(${img})` }}
-              />
+              >
+                {slide.isVideo ? (
+                  <video
+                    className="hero-media hero-media--video"
+                    src={slide.src}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload={index === 0 ? 'auto' : 'metadata'}
+                  />
+                ) : (
+                  <>
+                    {/* Blurred fill behind the sharp, uncropped image */}
+                    <img className="hero-ambient" src={slide.src} alt="" />
+                    <img
+                      className="hero-media"
+                      src={slide.src}
+                      alt=""
+                      draggable="false"
+                      decoding="async"
+                      loading={index === 0 ? 'eager' : 'lazy'}
+                      fetchPriority={index === 0 ? 'high' : 'low'}
+                    />
+                  </>
+                )}
+              </div>
             ))
           ) : (
             <div className="hero-slide hero-slide--fallback is-active" />
           )}
           <div className="hero-overlay" />
-          {images.length === 0 && (
+          {slideCount === 0 && (
             <div className="hero-bubbles">
               <span />
               <span />
@@ -120,8 +148,8 @@ const Home = () => {
 
           {isCarousel && (
             <div className="hero-controls">
-              <div className="hero-dots" role="tablist" aria-label="Hero images">
-                {images.map((_, index) => (
+              <div className="hero-dots" role="tablist" aria-label="Hero media">
+                {slides.map((_, index) => (
                   <button
                     key={index}
                     type="button"
@@ -177,7 +205,7 @@ const Home = () => {
                 Cleaning services for <span className="accent">every kind of mess</span>
               </h2>
               <p className="section-subtitle">
-                Pick a service, see the details, and book it straight on WhatsApp — no forms, no waiting.
+                Open any service to see everything that is included, then book it straight on WhatsApp — no forms, no waiting.
               </p>
             </div>
 
