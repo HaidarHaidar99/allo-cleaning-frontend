@@ -1,38 +1,35 @@
 /* ==========================================================================
-   Navbar — floating glass bar (desktop) / compact app-style bar (mobile)
+   Navbar — full-width glass bar (desktop) / compact app-style bar (mobile)
    ========================================================================== */
 
 .navbar {
   position: sticky;
-  top: 12px;
+  top: 0;
   z-index: 1000;
   width: 100%;
-  padding: 0 16px;
-  pointer-events: none;
-}
-
-.navbar-container {
-  pointer-events: auto;
+  padding: 0;
 }
 
 .navbar-bar {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  min-height: 66px;
-  padding: 10px 12px 10px 16px;
-  border-radius: 22px;
+  width: 100%;
   background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  box-shadow: 0 18px 40px -26px rgba(10, 36, 32, 0.45), var(--shadow-xs);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 14px 34px -26px rgba(10, 36, 32, 0.5);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   transition: background var(--t-med), border-color var(--t-med), box-shadow var(--t-med);
 }
 
 body.dark-theme .navbar-bar {
-  border-color: var(--line);
-  box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.75);
+  border-bottom-color: var(--line);
+  box-shadow: 0 14px 34px -24px rgba(0, 0, 0, 0.8);
+}
+
+.navbar-container {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 68px;
 }
 
 /* --- desktop links --- */
@@ -477,30 +474,18 @@ body.dark-theme .nav-link.is-active {
   .nav-mobile-actions {
     display: inline-flex;
   }
-
-  .navbar-bar {
-    justify-content: space-between;
-    gap: 8px;
-  }
 }
 
 @media (max-width: 640px) {
-  .navbar {
-    top: 8px;
-    padding: 0 10px;
+  .navbar-container {
+    min-height: 62px;
+    gap: 8px;
   }
 
   .navbar-bar {
-    min-height: 60px;
-    padding: 8px 8px 8px 12px;
-    border-radius: 20px;
     background: var(--surface);
-    border-color: var(--line);
-    box-shadow: 0 16px 34px -22px rgba(10, 36, 32, 0.5);
-  }
-
-  body.dark-theme .navbar-bar {
-    background: var(--surface);
+    border-bottom-color: var(--line);
+    box-shadow: 0 12px 26px -22px rgba(10, 36, 32, 0.55);
   }
 
   .navbar-bar .brand-mark {

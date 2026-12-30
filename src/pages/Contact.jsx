@@ -145,7 +145,7 @@ const Contact = ({ embedded = false }) => {
         <form onSubmit={handleSubmit} className="contact-form">
           <div className="field-row">
             <div className="field">
-              <label className="field-label" htmlFor="fullName">Full name</label>
+              <label className="field-label" htmlFor="fullName">Username</label>
               <input
                 type="text"
                 id="fullName"
@@ -153,39 +153,36 @@ const Contact = ({ embedded = false }) => {
                 value={formData.fullName}
                 onChange={handleChange}
                 className="field-input"
-                placeholder="Jane Doe"
                 autoComplete="name"
                 required
               />
             </div>
 
             <div className="field">
-              <label className="field-label" htmlFor="email">Email address</label>
+              <label className="field-label" htmlFor="phoneNumber">Phone number</label>
               <input
-                type="email"
-                id="email"
-                name="email"
-                value={formData.email}
+                type="tel"
+                id="phoneNumber"
+                name="phoneNumber"
+                value={formData.phoneNumber}
                 onChange={handleChange}
                 className="field-input"
-                placeholder="jane@email.com"
-                autoComplete="email"
+                autoComplete="tel"
                 required
               />
             </div>
           </div>
 
           <div className="field">
-            <label className="field-label" htmlFor="phoneNumber">Phone number</label>
+            <label className="field-label" htmlFor="email">Email address</label>
             <input
-              type="tel"
-              id="phoneNumber"
-              name="phoneNumber"
-              value={formData.phoneNumber}
+              type="email"
+              id="email"
+              name="email"
+              value={formData.email}
               onChange={handleChange}
               className="field-input"
-              placeholder="+1 555 000 0000"
-              autoComplete="tel"
+              autoComplete="email"
               required
             />
           </div>
@@ -198,7 +195,6 @@ const Contact = ({ embedded = false }) => {
               value={formData.message}
               onChange={handleChange}
               className="field-input"
-              placeholder="Tell us what you need cleaned, how big the space is, and when works for you..."
               rows="5"
               required
             />

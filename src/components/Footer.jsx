@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Phone, Mail, MapPin, ArrowUpRight, Sparkles } from 'lucide-react';
+import { Phone, Mail, MapPin, ArrowUpRight } from 'lucide-react';
 import { useSettings } from '../context/SettingsContext';
 import Logo from './Logo';
 import { getWhatsAppUrl } from '../lib/item';
@@ -118,7 +118,6 @@ const Footer = () => {
                   rel="noopener noreferrer"
                   className="footer-cta"
                 >
-                  <Sparkles size={15} />
                   Book a cleaning
                   <ArrowUpRight size={15} />
                 </a>

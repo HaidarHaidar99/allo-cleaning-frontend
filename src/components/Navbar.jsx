@@ -111,8 +111,8 @@ const Navbar = () => {
 
   return (
     <nav className="navbar">
-      <div className="container navbar-container">
-        <div className="navbar-bar">
+      <div className="navbar-bar">
+        <div className="container navbar-container">
           <Logo onClick={closeMobileMenu} className="nav-logo" />
 
           {/* Desktop links */}
