@@ -4,7 +4,7 @@ import { useCart } from '../context/CartContext';
 import { useFavorites } from '../context/FavoritesContext';
 import { useSettings } from '../context/SettingsContext';
 import {
-  ShoppingCart, Menu, X, Search, Sun, Moon, Heart, ArrowRight, MessageCircle,
+  ShoppingCart, Menu, X, Search, Sun, Moon, Heart, ArrowRight, ArrowUpRight, MessageCircle,
   House, Sparkles, ShoppingBag, Phone,
 } from 'lucide-react';
 import Logo from './Logo';
@@ -141,7 +141,7 @@ const Navbar = () => {
               <Search size={16} aria-hidden="true" />
               <input
                 type="text"
-                placeholder="Search services, products..."
+                placeholder="Search catalog"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 aria-label="Search services and products"
@@ -182,6 +182,11 @@ const Navbar = () => {
             >
               {darkMode ? <Sun size={18} /> : <Moon size={18} />}
             </button>
+
+            <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="nav-cta">
+              Book now
+              <ArrowUpRight size={14} />
+            </a>
           </div>
 
           {/* Mobile actions: cart + menu */}

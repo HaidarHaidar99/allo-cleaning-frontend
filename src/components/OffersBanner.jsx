@@ -1,9 +1,9 @@
 import React from 'react';
-import { Sparkles } from 'lucide-react';
+import { Asterisk } from 'lucide-react';
 import { useSettings } from '../context/SettingsContext';
 import '../styles/OffersBanner.css';
 
-// Announcement ticker: active offers scroll continuously in a slim band.
+// Announcement ticker: active offers scroll continuously in an ink band.
 // The list is rendered twice so the CSS marquee loops seamlessly; the second
 // copy is hidden from assistive tech and from reduced-motion users.
 const OffersBanner = () => {
@@ -19,14 +19,13 @@ const OffersBanner = () => {
     <div className="offers-group" aria-hidden={hidden || undefined}>
       {activeOffers.map((offer) => (
         <span className="offers-item" key={`${hidden ? 'dup' : 'main'}-${offer.id}`}>
-          <Sparkles size={14} strokeWidth={2.4} aria-hidden="true" />
+          <Asterisk size={13} strokeWidth={2.6} aria-hidden="true" />
           {offer.text}
         </span>
       ))}
     </div>
   );
 
-  // Keep the loop at a comfortable speed no matter how many offers exist
   const duration = Math.max(18, activeOffers.length * 9);
 
   return (
