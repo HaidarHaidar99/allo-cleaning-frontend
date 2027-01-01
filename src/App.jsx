@@ -97,31 +97,6 @@ const PublicLayout = () => {
   );
 };
 
-// Guard to prevent access to standalone routes if they are deactivated in settings
-const PageVisibilityGuard = ({ pageKey, children }) => {
-  const { settings } = useSettings();
-  const activePages = settings?.activePages || { home: true, products: true, services: true, contact: true };
-
-  if (activePages[pageKey] === false) {
-    return (
-      <div className="container">
-        <div className="empty-state" style={{ marginTop: '90px' }}>
-          <div className="empty-state-icon">
-            <Sparkles size={28} />
-          </div>
-          <h3>Page Unavailable</h3>
-          <p>This page is currently deactivated by the administrator. Explore what else we have for you in the meantime.</p>
-          <div className="empty-state-actions">
-            <a href="/" className="btn btn-primary btn-small">Back to Home</a>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  return children;
-};
-
 function App() {
   return (
     <BrowserRouter>
@@ -133,33 +108,13 @@ function App() {
               <Routes>
                 {/* Public Customer Routes */}
                 <Route path="/" element={<PublicLayout />}>
-                  <Route index element={
-                    <PageVisibilityGuard pageKey="home">
-                      <Home />
-                    </PageVisibilityGuard>
-                  } />
-                  <Route path="services" element={
-                    <PageVisibilityGuard pageKey="services">
-                      <Services />
-                    </PageVisibilityGuard>
-                  } />
-                  <Route path="services/:serviceId" element={
-                    <PageVisibilityGuard pageKey="services">
-                      <ServiceDetail />
-                    </PageVisibilityGuard>
-                  } />
-                  <Route path="products" element={
-                    <PageVisibilityGuard pageKey="products">
-                      <Products />
-                    </PageVisibilityGuard>
-                  } />
+                  <Route index element={<Home />} />
+                  <Route path="services" element={<Services />} />
+                  <Route path="services/:serviceId" element={<ServiceDetail />} />
+                  <Route path="products" element={<Products />} />
                   <Route path="favorites" element={<Favorites />} />
                   <Route path="cart" element={<Cart />} />
-                  <Route path="contact" element={
-                    <PageVisibilityGuard pageKey="contact">
-                      <Contact />
-                    </PageVisibilityGuard>
-                  } />
+                  <Route path="contact" element={<Contact />} />
                 </Route>
 
                 {/* Admin Login (Completely alone, no customer navbar/footer/whatsapp float) */}

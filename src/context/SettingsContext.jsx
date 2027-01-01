@@ -29,12 +29,6 @@ const defaultSettings = {
   stat4Label: 'Satisfaction Rate',
   contactTitle: 'Contact Our Support Team',
   contactDescription: 'Have questions about our packages or need a custom cleanup quote? Leave us a message below, and our team will reach out shortly!',
-  activePages: {
-    home: true,
-    products: true,
-    services: true,
-    contact: true,
-  },
 };
 
 export const SettingsProvider = ({ children }) => {
@@ -68,6 +62,7 @@ export const SettingsProvider = ({ children }) => {
     try {
       const response = await fetch(url.settings, {
         method: 'PUT',
+        cache: 'no-store',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`

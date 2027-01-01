@@ -43,8 +43,6 @@ const Home = () => {
   const showNextImage = () => setCurrentImageIndex((prev) => (prev + 1) % slideCount);
   const showPrevImage = () => setCurrentImageIndex((prev) => (prev - 1 + slideCount) % slideCount);
 
-  const activePages = settings?.activePages || { home: true, products: true, services: true, contact: true };
-
   const stats = [
     { icon: <Smile size={20} />, number: settings.stat1Number, label: settings.stat1Label },
     { icon: <CheckCircle size={20} />, number: settings.stat2Number, label: settings.stat2Label },
@@ -192,8 +190,7 @@ const Home = () => {
       </section>
 
       {/* 3. Services */}
-      {activePages.services && (
-        <section id="services-section" className="section home-services">
+      <section id="services-section" className="section home-services">
           <div className="container">
             <div className="section-head">
               <span className="eyebrow">
@@ -211,11 +208,9 @@ const Home = () => {
             <Services embedded />
           </div>
         </section>
-      )}
 
       {/* 4. Products */}
-      {activePages.products && (
-        <section id="products-section" className="section home-products">
+      <section id="products-section" className="section home-products">
           <div className="container">
             <div className="products-panel">
               <div className="section-head">
@@ -235,7 +230,6 @@ const Home = () => {
             </div>
           </div>
         </section>
-      )}
 
       {/* 5. CTA band */}
       <section className="home-cta">
@@ -251,24 +245,20 @@ const Home = () => {
                 <MessageCircle size={18} />
                 Book on WhatsApp
               </a>
-              {activePages.products && (
-                <a href="#products-section" className="btn btn-lg cta-btn-alt" onClick={scrollTo('products-section')}>
-                  Browse products
-                </a>
-              )}
+              <a href="#products-section" className="btn btn-lg cta-btn-alt" onClick={scrollTo('products-section')}>
+                Browse products
+              </a>
             </div>
           </div>
         </div>
       </section>
 
       {/* 7. Contact */}
-      {activePages.contact && (
-        <section id="contact-section" className="section home-contact">
+      <section id="contact-section" className="section home-contact">
           <div className="container">
             <Contact embedded />
           </div>
         </section>
-      )}
     </div>
   );
 };

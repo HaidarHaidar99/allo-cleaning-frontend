@@ -58,8 +58,6 @@ const Navbar = () => {
   const toggleDarkMode = () => setDarkMode((prev) => !prev);
   const closeMobileMenu = () => setMobileMenuOpen(false);
 
-  const activePages = settings?.activePages || { home: true, products: true, services: true, contact: true };
-
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     const query = searchQuery.trim();
@@ -104,10 +102,10 @@ const Navbar = () => {
   const bumpClass = cartBump ? ' is-bumping' : '';
 
   const sectionLinks = [
-    activePages.services && { to: '/#services-section', label: 'Services', icon: <Sparkles size={18} />, active: isSection('#services-section') },
-    activePages.products && { to: '/#products-section', label: 'Products', icon: <ShoppingBag size={18} />, active: isSection('#products-section') },
-    activePages.contact && { to: '/#contact-section', label: 'Contact', icon: <Phone size={18} />, active: isSection('#contact-section') },
-  ].filter(Boolean);
+    { to: '/#services-section', label: 'Services', icon: <Sparkles size={18} />, active: isSection('#services-section') },
+    { to: '/#products-section', label: 'Products', icon: <ShoppingBag size={18} />, active: isSection('#products-section') },
+    { to: '/#contact-section', label: 'Contact', icon: <Phone size={18} />, active: isSection('#contact-section') },
+  ];
 
   return (
     <nav className="navbar">
@@ -117,11 +115,9 @@ const Navbar = () => {
 
           {/* Desktop links */}
           <ul className="nav-links">
-            {activePages.home && (
-              <li>
-                <Link to="/" className={navLinkClass(isHome)}>Home</Link>
-              </li>
-            )}
+            <li>
+              <Link to="/" className={navLinkClass(isHome)}>Home</Link>
+            </li>
             {sectionLinks.map((link) => (
               <li key={link.to}>
                 <Link
@@ -238,13 +234,11 @@ const Navbar = () => {
         </form>
 
         <ul className="drawer-links">
-          {activePages.home && (
-            <li>
-              <Link to="/" className={isHome ? 'is-active' : ''} onClick={closeMobileMenu}>
-                <span className="drawer-link-label"><House size={18} /> Home</span>
-              </Link>
-            </li>
-          )}
+          <li>
+            <Link to="/" className={isHome ? 'is-active' : ''} onClick={closeMobileMenu}>
+              <span className="drawer-link-label"><House size={18} /> Home</span>
+            </Link>
+          </li>
           {sectionLinks.map((link) => (
             <li key={link.to}>
               <Link

@@ -32,7 +32,13 @@ export function fetchJson(resourceUrl, { force = false } = {}) {
     }
   }
 
-  const promise = fetch(resourceUrl, { headers: { Accept: 'application/json' } })
+  // `force` must bypass the browser HTTP cache as well: public endpoints send
+  // Cache-Control: max-age=60, so a plain fetch right after saving could
+  // otherwise return the stale pre-save copy and overwrite the fresh data.
+  const promise = fetch(resourceUrl, {
+    headers: { Accept: 'application/json' },
+    cache: force ? 'no-store' : 'default',
+  })
     .then((response) => {
       if (!response.ok) {
         throw new Error(`Request failed with status ${response.status}`);

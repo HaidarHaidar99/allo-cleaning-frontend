@@ -27,7 +27,6 @@ const WhatsAppIcon = ({ size = 20, ...props }) => (
 const Footer = () => {
   const currentYear = new Date().getFullYear();
   const { settings } = useSettings();
-  const activePages = settings?.activePages || { home: true, products: true, services: true, contact: true };
 
   const socials = [
     settings.instagram && { href: settings.instagram, label: 'Instagram', icon: <InstagramIcon /> },
@@ -72,10 +71,10 @@ const Footer = () => {
             <div className="footer-col">
               <h3>Explore</h3>
               <ul>
-                {activePages.home && <li><Link to="/">Home</Link></li>}
-                {activePages.services && <li><Link to="/#services-section">Services</Link></li>}
-                {activePages.products && <li><Link to="/#products-section">Products</Link></li>}
-                {activePages.contact && <li><Link to="/#contact-section">Contact</Link></li>}
+                <li><Link to="/">Home</Link></li>
+                <li><Link to="/#services-section">Services</Link></li>
+                <li><Link to="/#products-section">Products</Link></li>
+                <li><Link to="/#contact-section">Contact</Link></li>
               </ul>
             </div>
 

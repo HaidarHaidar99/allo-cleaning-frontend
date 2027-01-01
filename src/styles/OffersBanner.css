@@ -50,9 +50,11 @@
   color: #8a6100;
 }
 
+/* Scrolls by exactly one group width (measured in JS) so the next copy lines
+   up perfectly — no gap between the end and the first offer again */
 @keyframes offersScroll {
   from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(var(--offers-shift, -50%), 0, 0); }
 }
 
 @media (max-width: 640px) {

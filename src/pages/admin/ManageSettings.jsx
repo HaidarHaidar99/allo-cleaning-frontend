@@ -4,7 +4,7 @@ import { useSettings } from '../../context/SettingsContext';
 import { isVideoSource } from '../../lib/item';
 import { 
   Settings, Save, Globe, Smartphone, Mail, MapPin, 
-  Layout, Star, MessageSquare, AlertCircle, Check, Camera, Image as ImageIcon, Eye, EyeOff, Plus
+  Layout, Star, MessageSquare, AlertCircle, Check, Camera, Image as ImageIcon, Plus
 } from 'lucide-react';
 
 const Facebook = ({ size = 24, className = '', ...props }) => (
@@ -60,13 +60,7 @@ const ManageSettings = () => {
     heroImage2: '',
     heroImage3: '',
     heroMode: 'single',
-    offers: [],
-    activePages: {
-      home: true,
-      products: true,
-      services: true,
-      contact: true
-    }
+    offers: []
   });
 
   // Populate form with current settings
@@ -96,13 +90,7 @@ const ManageSettings = () => {
         heroImage2: settings.heroImage2 || '',
         heroImage3: settings.heroImage3 || '',
         heroMode: settings.heroMode || 'single',
-        offers: settings.offers || [],
-        activePages: settings.activePages || {
-          home: true,
-          products: true,
-          services: true,
-          contact: true
-        }
+        offers: settings.offers || []
       });
     }
   }, [settings]);
@@ -154,16 +142,6 @@ const ManageSettings = () => {
       img.src = result;
     };
     reader.readAsDataURL(file);
-  };
-
-  const handlePageToggle = (pageName) => {
-    setFormData(prev => ({
-      ...prev,
-      activePages: {
-        ...prev.activePages,
-        [pageName]: !prev.activePages[pageName]
-      }
-    }));
   };
 
   // Canvas Image Compression for Hero Background
@@ -315,14 +293,6 @@ const ManageSettings = () => {
           >
             <MessageSquare size={16} />
             <span>Contact Page Content</span>
-          </button>
-          <button 
-            className={`settings-tab-btn ${activeTab === 'pages' ? 'active' : ''}`}
-            onClick={() => setActiveTab('pages')}
-            type="button"
-          >
-            <Eye size={16} />
-            <span>Page Visibility</span>
           </button>
           <button 
             className={`settings-tab-btn ${activeTab === 'offers' ? 'active' : ''}`}
@@ -787,44 +757,7 @@ const ManageSettings = () => {
             </div>
           )}
 
-          {/* Tab 4: Page Visibility Flags */}
-          {activeTab === 'pages' && (
-            <div className="settings-form-section animate-fade-in">
-              <h3 className="settings-section-title">Page Visibility Settings</h3>
-              <p className="settings-section-desc">Activate or deactivate public pages. Deactivating a page hides it from the user navigation, but data remains safe in the database.</p>
-              
-              <div className="admin-form" style={{ display: 'flex', flexDirection: 'column', gap: '15px', maxWidth: '400px' }}>
-                {Object.keys(formData.activePages).map(page => (
-                  <div key={page} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '15px', backgroundColor: 'var(--admin-bg)', borderRadius: '8px', border: '1px solid var(--admin-border)' }}>
-                    <span style={{ textTransform: 'capitalize', fontWeight: 'bold' }}>{page} Page</span>
-                    <button
-                      type="button"
-                      onClick={() => handlePageToggle(page)}
-                      style={{
-                        padding: '6px 12px',
-                        borderRadius: '20px',
-                        border: 'none',
-                        cursor: 'pointer',
-                        fontWeight: 'bold',
-                        fontSize: '0.8rem',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                        backgroundColor: formData.activePages[page] ? '#10b981' : 'var(--border-color)',
-                        color: formData.activePages[page] ? '#000000' : 'var(--text-muted)',
-                        transition: 'all 0.2s ease'
-                      }}
-                    >
-                      {formData.activePages[page] ? <Eye size={16} /> : <EyeOff size={16} />}
-                      {formData.activePages[page] ? 'Active' : 'Hidden'}
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Tab 5: Special Offers Banner */}
+          {/* Tab 4: Special Offers Banner */}
           {activeTab === 'offers' && (
             <div className="settings-form-section animate-fade-in">
               <h3 className="settings-section-title">Special Offers Top Banner</h3>
