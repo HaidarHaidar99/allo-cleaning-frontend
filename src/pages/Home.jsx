@@ -1,8 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Sparkles, Shield, Award, Smile, CheckCircle, Check, ArrowRight, Leaf,
-  MessageCircle, CalendarCheck, ThumbsUp, BadgeCheck, ShoppingBag, ShieldCheck,
-  ChevronLeft, ChevronRight,
+  Sparkles, Shield, Award, Smile, CheckCircle, ArrowRight, Leaf,
+  MessageCircle, ShoppingBag, ShieldCheck, ChevronLeft, ChevronRight,
 } from 'lucide-react';
 import Services from './Services';
 import Products from './Products';
@@ -128,8 +127,8 @@ const Home = () => {
                 Explore services
                 <ArrowRight size={18} />
               </a>
-              <a href="#contact-section" className="btn btn-glass btn-lg" onClick={scrollTo('contact-section')}>
-                Get a free quote
+              <a href="#products-section" className="btn btn-glass btn-lg" onClick={scrollTo('products-section')}>
+                View products
               </a>
             </div>
 
@@ -238,75 +237,16 @@ const Home = () => {
         </section>
       )}
 
-      {/* 5. Why choose us */}
-      <section className="section why-section">
-        <div className="container">
-          <div className="why-layout">
-            <div className="why-intro">
-              <span className="eyebrow">
-                <BadgeCheck size={13} />
-                The Allo standard
-              </span>
-              <h2 className="section-title">
-                A spotless result, <span className="accent">without the stress</span>
-              </h2>
-              <p className="section-subtitle">
-                We built Allo Cleaning around what people actually care about: people you can
-                trust, booking that takes seconds, and a finish you can see in the light.
-              </p>
-              <a href="#contact-section" className="btn btn-dark" onClick={scrollTo('contact-section')}>
-                Talk to our team
-                <ArrowRight size={17} />
-              </a>
-            </div>
-
-            <div className="why-cards">
-              <article className="why-card why-card--feature">
-                <span className="why-card-icon"><Shield size={22} /></span>
-                <h3>Fully insured &amp; vetted staff</h3>
-                <p>
-                  Every cleaner is background-checked and trained before they ever step into
-                  your space. Your home is in safe hands.
-                </p>
-                <ul className="why-checks">
-                  <li><Check size={15} /> Background-checked professionals</li>
-                  <li><Check size={15} /> Fully insured visits</li>
-                  <li><Check size={15} /> Trained on every surface &amp; product</li>
-                </ul>
-              </article>
-
-              <article className="why-card">
-                <span className="why-card-icon is-lime"><Leaf size={21} /></span>
-                <h3>Eco-friendly products</h3>
-                <p>Safe, non-toxic and biodegradable formulas that protect your family, pets and the planet.</p>
-              </article>
-
-              <article className="why-card">
-                <span className="why-card-icon"><ThumbsUp size={21} /></span>
-                <h3>100% satisfaction promise</h3>
-                <p>Not happy with our work? Tell us within 24 hours and we will re-clean it for free.</p>
-              </article>
-
-              <article className="why-card">
-                <span className="why-card-icon is-sky"><MessageCircle size={21} /></span>
-                <h3>WhatsApp booking</h3>
-                <p>Pick your services, add them to your cart and book in one message. No long forms or phone tag.</p>
-              </article>
-
-              <article className="why-card">
-                <span className="why-card-icon is-lime"><CalendarCheck size={21} /></span>
-                <h3>Flexible scheduling</h3>
-                <p>One-off deep cleans or regular visits — mornings, evenings and weekends that fit your life.</p>
-              </article>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 6. CTA band */}
+      {/* 5. CTA band — sparkle & shine streaks (cleaning motif) */}
       <section className="home-cta">
         <div className="container">
           <div className="cta-panel">
+            <div className="cta-shine" aria-hidden="true">
+              <Sparkles className="cta-spark cta-spark--1" size={30} />
+              <Sparkles className="cta-spark cta-spark--2" size={20} />
+              <Sparkles className="cta-spark cta-spark--3" size={46} />
+              <Sparkles className="cta-spark cta-spark--4" size={16} />
+            </div>
             <div className="cta-copy">
               <span className="cta-eyebrow">Ready when you are</span>
               <h2>Let&rsquo;s make your space <span>shine.</span></h2>
@@ -322,11 +262,6 @@ const Home = () => {
                   Browse products
                 </a>
               )}
-            </div>
-            <div className="cta-orbs" aria-hidden="true">
-              <span />
-              <span />
-              <span />
             </div>
           </div>
         </div>

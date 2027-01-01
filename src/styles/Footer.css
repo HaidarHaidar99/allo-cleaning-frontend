@@ -14,12 +14,12 @@
   margin: 0 auto;
   padding: 64px 56px 26px;
   border-radius: 36px;
-  color: #f3ddd0;
+  color: #d7e4ff;
   background:
-    radial-gradient(700px 340px at 88% -10%, rgba(255, 154, 124, 0.26), transparent 65%),
-    radial-gradient(520px 300px at 4% 110%, rgba(244, 183, 66, 0.14), transparent 60%),
-    linear-gradient(160deg, #3a211a 0%, #1f1310 100%);
-  box-shadow: 0 40px 80px -40px rgba(34, 20, 15, 0.7);
+    radial-gradient(700px 340px at 88% -10%, rgba(106, 168, 255, 0.26), transparent 65%),
+    radial-gradient(520px 300px at 4% 110%, rgba(255, 200, 61, 0.14), transparent 60%),
+    linear-gradient(160deg, #0c2148 0%, #081430 100%);
+  box-shadow: 0 40px 80px -40px rgba(8, 20, 48, 0.7);
 }
 
 .footer-glow {
@@ -29,7 +29,7 @@
   width: 320px;
   height: 320px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 154, 124, 0.22), transparent 70%);
+  background: radial-gradient(circle, rgba(106, 168, 255, 0.22), transparent 70%);
   pointer-events: none;
 }
 
@@ -44,7 +44,7 @@
 .footer-brand .footer-desc {
   margin: 20px 0 24px;
   max-width: 360px;
-  color: #d9bfb3;
+  color: #a9bde0;
   font-size: 0.95rem;
   line-height: 1.75;
 }
@@ -61,14 +61,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #ffe7de;
+  color: #e3edff;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.12);
   transition: all var(--t-fast);
 }
 
 .social-btn:hover {
-  color: #261814;
+  color: #0a1a38;
   background: var(--brand-bright);
   border-color: var(--brand-bright);
   transform: translateY(-3px);
@@ -91,7 +91,7 @@
 
 .footer-col ul li a,
 .footer-col ul li > span:not(.footer-contact-icon) {
-  color: #d9bfb3;
+  color: #a9bde0;
   font-size: 0.94rem;
   line-height: 1.5;
   transition: color var(--t-fast), transform var(--t-fast);
@@ -116,8 +116,8 @@
   justify-content: center;
   flex-shrink: 0;
   color: var(--brand-bright);
-  background: rgba(255, 154, 124, 0.1);
-  border: 1px solid rgba(255, 154, 124, 0.18);
+  background: rgba(106, 168, 255, 0.1);
+  border: 1px solid rgba(106, 168, 255, 0.18);
 }
 
 .footer-cta {
@@ -129,7 +129,7 @@
   border-radius: var(--r-pill);
   font-weight: 800;
   font-size: 0.86rem;
-  color: #261814;
+  color: #0a1a38;
   background: var(--lime);
   transition: all var(--t-fast);
 }
@@ -137,7 +137,7 @@
 .footer-cta:hover {
   background: var(--brand-bright);
   transform: translateY(-2px);
-  color: #1a100d;
+  color: #071026;
 }
 
 .footer-bottom {
@@ -150,15 +150,15 @@
   padding-top: 22px;
   border-top: 1px solid rgba(255, 255, 255, 0.09);
   font-size: 0.84rem;
-  color: #a3877a;
+  color: #7c93bd;
 }
 
 .footer-bottom p {
-  color: #a3877a;
+  color: #7c93bd;
 }
 
 .footer-bottom .footer-tagline {
-  color: #a3877a;
+  color: #7c93bd;
   font-weight: 600;
   letter-spacing: 0.02em;
 }

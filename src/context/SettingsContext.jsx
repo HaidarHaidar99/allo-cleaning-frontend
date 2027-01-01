@@ -11,6 +11,7 @@ const defaultSettings = {
   address: '123 Sparkle Way, Clean City',
   instagram: 'https://instagram.com/allocleaning',
   facebook: 'https://facebook.com/allocleaning',
+  logoBase64: '',
   heroImageBase64: '',
   heroImage2: '',
   heroImage3: '',

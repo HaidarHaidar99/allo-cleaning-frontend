@@ -1,42 +1,42 @@
 ﻿/* ==========================================================================
    Allo Cleaning â€” Design System
-   "Warm Clay" identity: espresso ink, terracotta clay, butter yellow and
-   cream paper surfaces. Friendly rounded cards, pill buttons, soft shadows.
+   "Allo Blue" identity: deep navy ink, bright azure blue, sunny yellow and
+   soft mist surfaces. Friendly rounded cards, pill buttons, soft shadows.
    ========================================================================== */
 
 :root {
   /* Brand */
-  --heading: #33221c;
-  --deep: #261814;
-  --deep-2: #4a2a20;
-  --on-deep: #fdf3ea;
-  --brand: #e0593a;
-  --brand-strong: #c4452a;
-  --brand-bright: #ffa88c;
-  --brand-soft: #ffe7de;
-  --mint: #ffe3d6;
-  --lime: #f6b73c;
+  --heading: #0c1b3a;
+  --deep: #0a1a38;
+  --deep-2: #12285a;
+  --on-deep: #eef3ff;
+  --brand: #1f6bff;
+  --brand-strong: #0f56e3;
+  --brand-bright: #6aa8ff;
+  --brand-soft: #e3edff;
+  --mint: #d5e4ff;
+  --lime: #ffc83d;
   --lime-ink: #3a2a00;
 
   /* Surfaces */
-  --bg: #fbf5ec;
-  --bg-tint: #f4ebdd;
-  --surface: #fffdfa;
-  --surface-2: #fbf6ef;
+  --bg: #f3f7fe;
+  --bg-tint: #e9f1fe;
+  --surface: #ffffff;
+  --surface-2: #f7faff;
 
   /* Text */
-  --text: #3d2c25;
-  --text-soft: #6b5a52;
-  --text-muted: #a08e85;
+  --text: #1d2b48;
+  --text-soft: #4e5d7a;
+  --text-muted: #8494b0;
 
   /* Lines & shadows */
-  --line: rgba(51, 34, 28, 0.09);
-  --line-strong: rgba(51, 34, 28, 0.16);
-  --shadow-xs: 0 1px 2px rgba(51, 34, 28, 0.05);
-  --shadow-sm: 0 6px 18px -8px rgba(51, 34, 28, 0.16);
-  --shadow-md: 0 18px 40px -22px rgba(51, 34, 28, 0.28);
-  --shadow-lg: 0 34px 70px -34px rgba(51, 34, 28, 0.38);
-  --shadow-brand: 0 16px 34px -14px rgba(224, 89, 58, 0.55);
+  --line: rgba(12, 27, 58, 0.09);
+  --line-strong: rgba(12, 27, 58, 0.16);
+  --shadow-xs: 0 1px 2px rgba(12, 27, 58, 0.05);
+  --shadow-sm: 0 6px 18px -8px rgba(12, 27, 58, 0.16);
+  --shadow-md: 0 18px 40px -22px rgba(12, 27, 58, 0.28);
+  --shadow-lg: 0 34px 70px -34px rgba(12, 27, 58, 0.38);
+  --shadow-brand: 0 16px 34px -14px rgba(31, 107, 255, 0.55);
 
   /* Radii */
   --r-sm: 12px;
@@ -52,7 +52,7 @@
 
   /* Layout & type */
   --max-width: 1240px;
-  --font-display: 'Outfit', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Outfit', system-ui, -apple-system, sans-serif;
   --font-body: 'DM Sans', 'Manrope', system-ui, -apple-system, sans-serif;
 
   /* Legacy aliases kept for the admin dashboard and older components */
@@ -89,27 +89,27 @@
 /* Full-site dark mode (toggled from the navbar) */
 body.dark-theme {
   --heading: #ffffff;
-  --bg: #1a1210;
-  --bg-tint: #1f1614;
-  --surface: #261b18;
-  --surface-2: #1f1614;
-  --brand: #ff9273;
-  --brand-strong: #ffb9a3;
-  --brand-soft: rgba(255, 146, 115, 0.14);
-  --mint: rgba(255, 146, 115, 0.16);
-  --text: #f4e4da;
-  --text-soft: #d9bfb3;
-  --text-muted: #a08e85;
-  --line: rgba(250, 235, 225, 0.1);
-  --line-strong: rgba(250, 235, 225, 0.2);
+  --bg: #081226;
+  --bg-tint: #0b1830;
+  --surface: #0f1e3c;
+  --surface-2: #0b1830;
+  --brand: #5b95ff;
+  --brand-strong: #8fbcff;
+  --brand-soft: rgba(91, 149, 255, 0.14);
+  --mint: rgba(91, 149, 255, 0.16);
+  --text: #dbe7ff;
+  --text-soft: #a9bde0;
+  --text-muted: #8494b0;
+  --line: rgba(214, 228, 255, 0.1);
+  --line-strong: rgba(214, 228, 255, 0.2);
   --shadow-sm: 0 6px 18px -8px rgba(0, 0, 0, 0.5);
   --shadow-md: 0 18px 40px -22px rgba(0, 0, 0, 0.7);
   --shadow-lg: 0 34px 70px -34px rgba(0, 0, 0, 0.8);
   --accent-cyan: var(--brand);
   --accent-cyan-hover: var(--brand-strong);
   --accent-cyan-light: var(--brand-soft);
-  --glass-bg: rgba(31, 19, 15, 0.86);
-  --glass-border: rgba(250, 235, 225, 0.1);
+  --glass-bg: rgba(10, 26, 56, 0.86);
+  --glass-border: rgba(214, 228, 255, 0.1);
   background-color: var(--bg);
   color: var(--text);
 }
@@ -148,15 +148,15 @@ body {
 
 body {
   background-image:
-    radial-gradient(1100px 520px at 88% -8%, rgba(255, 154, 124, 0.14), transparent 62%),
-    radial-gradient(900px 480px at -10% 18%, rgba(244, 183, 66, 0.12), transparent 60%);
+    radial-gradient(1100px 520px at 88% -8%, rgba(106, 168, 255, 0.14), transparent 62%),
+    radial-gradient(900px 480px at -10% 18%, rgba(255, 200, 61, 0.12), transparent 60%);
   background-attachment: fixed;
 }
 
 body.dark-theme {
   background-image:
-    radial-gradient(1100px 520px at 88% -8%, rgba(255, 146, 115, 0.12), transparent 62%),
-    radial-gradient(900px 480px at -10% 18%, rgba(244, 183, 66, 0.05), transparent 60%);
+    radial-gradient(1100px 520px at 88% -8%, rgba(91, 149, 255, 0.12), transparent 62%),
+    radial-gradient(900px 480px at -10% 18%, rgba(255, 200, 61, 0.05), transparent 60%);
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -342,14 +342,14 @@ body.dark-theme .eyebrow {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, var(--brand) 0%, #ef8162 100%);
+  background: linear-gradient(135deg, var(--brand) 0%, #4f9dff 100%);
   color: #ffffff;
   box-shadow: var(--shadow-brand);
 }
 
 .btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 20px 38px -14px rgba(224, 89, 58, 0.65);
+  box-shadow: 0 20px 38px -14px rgba(31, 107, 255, 0.65);
   filter: saturate(1.08);
 }
 
@@ -553,7 +553,7 @@ body.dark-theme .badge {
 .field-input:focus {
   border-color: var(--brand);
   background: var(--surface);
-  box-shadow: 0 0 0 4px rgba(224, 89, 58, 0.15);
+  box-shadow: 0 0 0 4px rgba(31, 107, 255, 0.15);
 }
 
 textarea.form-control,
@@ -749,7 +749,7 @@ body.dark-theme .alert-error {
 
 .sort-select:focus {
   border-color: var(--brand);
-  box-shadow: 0 0 0 4px rgba(224, 89, 58, 0.15);
+  box-shadow: 0 0 0 4px rgba(31, 107, 255, 0.15);
 }
 
 .sort-select option {
@@ -1002,7 +1002,7 @@ body.dark-theme .alert-error {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  filter: drop-shadow(0 10px 14px rgba(224, 89, 58, 0.32));
+  filter: drop-shadow(0 10px 14px rgba(31, 107, 255, 0.32));
   transition: transform var(--t-fast);
 }
 
@@ -1050,6 +1050,28 @@ body.dark-theme .alert-error {
   color: var(--brand-bright);
 }
 
+/* Custom logo uploaded from the admin panel */
+.brand-logo-img {
+  display: block;
+  height: 44px;
+  width: auto;
+  max-width: 190px;
+  object-fit: contain;
+}
+
+.brand-logo.is-light.has-image {
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+@media (max-width: 640px) {
+  .brand-logo-img {
+    height: 36px;
+    max-width: 150px;
+  }
+}
+
 /* --------------------------------------------------------------------------
    Quantity stepper (- qty +) â€” shared by product cards, item modal and cart
    -------------------------------------------------------------------------- */
@@ -1094,9 +1116,9 @@ body.dark-theme .alert-error {
 
 .qty-btn--plus {
   color: #ffffff;
-  background: linear-gradient(135deg, var(--brand) 0%, #ef8162 100%);
+  background: linear-gradient(135deg, var(--brand) 0%, #4f9dff 100%);
   border-color: transparent;
-  box-shadow: 0 8px 16px -8px rgba(224, 89, 58, 0.85);
+  box-shadow: 0 8px 16px -8px rgba(31, 107, 255, 0.85);
 }
 
 .qty-btn--plus:hover {

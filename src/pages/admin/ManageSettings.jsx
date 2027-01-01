@@ -43,6 +43,7 @@ const ManageSettings = () => {
     address: '',
     instagram: '',
     facebook: '',
+    logoBase64: '',
     heroTitle: '',
     heroDescription: '',
     stat1Number: '',
@@ -78,6 +79,7 @@ const ManageSettings = () => {
         address: settings.address || '',
         instagram: settings.instagram || '',
         facebook: settings.facebook || '',
+        logoBase64: settings.logoBase64 || '',
         heroTitle: settings.heroTitle || '',
         heroDescription: settings.heroDescription || '',
         stat1Number: settings.stat1Number || '',
@@ -111,6 +113,47 @@ const ManageSettings = () => {
       ...prev,
       [name]: value
     }));
+  };
+
+  // Brand logo upload: small images and SVGs are kept as-is; larger images
+  // are resized to fit 360x140 so the logo stays crisp in the navbar.
+  const handleLogoChange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    setError('');
+
+    if (file.size > 2 * 1024 * 1024) {
+      setError('Logo file is too large. Please use an image under 2 MB.');
+      e.target.value = '';
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const result = event.target.result;
+
+      if (file.type === 'image/svg+xml' || file.size <= 180 * 1024) {
+        setFormData(prev => ({ ...prev, logoBase64: result }));
+        return;
+      }
+
+      const img = new Image();
+      img.onload = () => {
+        const MAX_W = 360;
+        const MAX_H = 140;
+        const scale = Math.min(1, MAX_W / img.width, MAX_H / img.height);
+        const width = Math.max(1, Math.round(img.width * scale));
+        const height = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        setFormData(prev => ({ ...prev, logoBase64: canvas.toDataURL('image/png') }));
+      };
+      img.src = result;
+    };
+    reader.readAsDataURL(file);
   };
 
   const handlePageToggle = (pageName) => {
@@ -409,7 +452,56 @@ const ManageSettings = () => {
             <div className="settings-form-section animate-fade-in">
               <h3 className="settings-section-title">Hero Section & Company Statistics</h3>
               <p className="settings-section-desc">Personalize your main landing page titles, tagline descriptions, and the four animated KPI stats grids.</p>
-              
+
+              {/* Brand logo */}
+              <div className="form-group full-width" style={{ marginTop: '18px' }}>
+                <label>Brand Logo (navbar, mobile menu &amp; footer)</label>
+                <div style={{ display: 'flex', gap: '16px', alignItems: 'center', flexWrap: 'wrap' }}>
+                  <div className="image-upload-wrapper" style={{ border: '1.5px dashed var(--admin-border)', padding: '10px 16px', borderRadius: '10px', position: 'relative', minWidth: '160px', textAlign: 'center', backgroundColor: '#ffffff' }}>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleLogoChange}
+                      style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer' }}
+                    />
+                    <Camera size={20} style={{ color: 'var(--admin-text-muted)', marginBottom: '4px' }} />
+                    <span style={{ display: 'block', fontSize: '0.7rem', fontWeight: 'bold' }}>{formData.logoBase64 ? 'Change logo' : 'Upload logo'}</span>
+                    <span style={{ display: 'block', fontSize: '0.62rem', color: 'var(--admin-text-muted)' }}>PNG, JPG, SVG or WEBP</span>
+                  </div>
+
+                  <div style={{ flex: 1, minWidth: '220px' }}>
+                    <input
+                      type="text"
+                      value={formData.logoBase64.startsWith('data:') ? '' : formData.logoBase64}
+                      onChange={(e) => setFormData(prev => ({ ...prev, logoBase64: e.target.value.trim() }))}
+                      placeholder="…or paste a logo image URL"
+                      className="form-control"
+                      style={{ fontSize: '0.8rem' }}
+                    />
+                    <span style={{ display: 'block', fontSize: '0.68rem', color: 'var(--admin-text-muted)', marginTop: '6px' }}>
+                      Leave empty to use the default Allo bubbles logo. Large uploads are resized to fit 360×140.
+                    </span>
+                  </div>
+
+                  {formData.logoBase64 && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 14px', borderRadius: '10px', border: '1px solid var(--admin-border)', backgroundColor: 'var(--admin-bg)' }}>
+                      <img src={formData.logoBase64} alt="Logo preview" style={{ height: '44px', width: 'auto', maxWidth: '170px', objectFit: 'contain' }} />
+                      <button
+                        type="button"
+                        onClick={() => setFormData(prev => ({ ...prev, logoBase64: '' }))}
+                        title="Remove custom logo"
+                        style={{ background: '#ef4444', color: '#ffffff', border: 'none', borderRadius: '50%', width: '22px', height: '22px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', cursor: 'pointer', flexShrink: 0 }}
+                      >
+                        ×
+                      </button>
+                    </div>
+                  )}
+                </div>
+                <span style={{ display: 'block', fontSize: '0.68rem', color: 'var(--admin-text-muted)', marginTop: '8px' }}>
+                  Tip: a wide PNG or SVG with a transparent background (around 360×100) looks best. Press “Save Changes” below to apply it.
+                </span>
+              </div>
+
               <div className="admin-form">
                 <div className="form-group">
                   <label htmlFor="heroTitle">Hero Title Text</label>
