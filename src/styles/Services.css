@@ -3,52 +3,45 @@
    ========================================================================== */
 
 .catalog-page {
-  padding: 8px 0 84px;
+  padding-bottom: 72px;
   min-height: 70vh;
 }
 
 .catalog-page .page-head {
-  padding-bottom: 38px;
+  padding-bottom: 36px;
 }
 
 .page-title .accent {
-  font-style: italic;
-  color: var(--accent);
+  color: var(--brand);
 }
 
-/* Large, staggered 2-column grid for services (no filter toolbar) */
+@media (max-width: 768px) {
+  .catalog-page {
+    padding-bottom: 48px;
+  }
+
+  .catalog-page .page-head {
+    padding-bottom: 24px;
+  }
+}
+
+/* Large 2-column grid for services (no filter toolbar) */
 .catalog-grid.catalog-grid--services {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 28px 32px;
-  margin-bottom: 30px;
-  /* room for the 52px staggered second column */
-  padding-bottom: 52px;
-}
-
-.catalog-grid.catalog-grid--services > :nth-child(even) {
-  margin-top: 52px;
+  gap: 28px;
 }
 
 @media (max-width: 1024px) {
   .catalog-grid.catalog-grid--services {
-    gap: 22px 22px;
-    padding-bottom: 36px;
-  }
-
-  .catalog-grid.catalog-grid--services > :nth-child(even) {
-    margin-top: 36px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
   }
 }
 
 @media (max-width: 760px) {
   .catalog-grid.catalog-grid--services {
     grid-template-columns: 1fr;
-    gap: 20px;
-    padding-bottom: 0;
-  }
-
-  .catalog-grid.catalog-grid--services > :nth-child(even) {
-    margin-top: 0;
+    gap: 18px;
   }
 }
 
@@ -57,17 +50,14 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  margin: 10px 0 14px;
+  gap: 10px;
+  margin: 6px 0 12px;
 }
 
 .catalog-view-all small {
-  font-family: var(--font-mono);
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--text-muted);
+  font-weight: 600;
+  font-size: 0.8rem;
 }
 
 /* Active search summary (shown above the results when ?search= is in the URL) */
@@ -78,47 +68,30 @@
   gap: 12px;
   flex-wrap: wrap;
   width: 100%;
-  margin-bottom: 24px;
-  padding: 10px 10px 10px 16px;
-  background: var(--surface);
-  border: 1.5px solid var(--line-strong);
-  border-left: 6px solid var(--accent);
-  border-radius: var(--r-sm);
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
+  margin-bottom: 22px;
+  padding: 9px 10px 9px 18px;
+  border-radius: var(--r-pill);
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  font-size: 0.86rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--heading);
 }
 
 .catalog-search-note button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 12px;
-  border-radius: 3px;
-  background: transparent;
+  padding: 7px 14px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
   color: var(--heading);
-  font-size: 0.64rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  border: 1.5px solid var(--line-strong);
+  border: 1px solid var(--line);
   transition: all var(--t-fast);
 }
 
 .catalog-search-note button:hover {
-  background: var(--heading);
-  color: var(--surface);
-}
-
-@media (max-width: 768px) {
-  .catalog-page {
-    padding-bottom: 52px;
-  }
-
-  .catalog-page .page-head {
-    padding-bottom: 26px;
-  }
+  border-color: var(--brand);
+  color: var(--brand-strong);
 }

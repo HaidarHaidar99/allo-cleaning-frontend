@@ -1,5 +1,5 @@
-﻿/* ==========================================================================
-   Product card â€” paper product tile with price tag and quantity stepper
+/* ==========================================================================
+   Product card — "shop" variant of the catalog card with quantity stepper
    ========================================================================== */
 
 .product-card {
@@ -7,30 +7,31 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: 12px;
+  padding: 10px;
   background: var(--surface);
-  border: 1.5px solid var(--line-strong);
-  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  border-radius: 28px;
   box-shadow: var(--shadow-sm);
-  transition: transform var(--t-med), box-shadow var(--t-med);
+  transition: transform var(--t-med), box-shadow var(--t-med), border-color var(--t-med);
 }
 
 .product-card:hover {
-  transform: translate(-4px, -4px);
-  box-shadow: 9px 9px 0 var(--offset);
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-lg);
+  border-color: rgba(31, 107, 255, 0.32);
 }
 
 .product-card.is-in-cart {
-  box-shadow: 5px 5px 0 var(--brand);
+  border-color: rgba(31, 107, 255, 0.42);
+  box-shadow: 0 20px 44px -24px rgba(31, 107, 255, 0.55);
 }
 
 .product-media {
   position: relative;
   aspect-ratio: 4 / 3.1;
-  border-radius: 4px;
+  border-radius: 20px;
   overflow: hidden;
   background: var(--bg-tint);
-  border: 1.5px solid var(--line-strong);
   cursor: pointer;
 }
 
@@ -38,32 +39,37 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: saturate(0.94) contrast(1.02);
-  transition: transform 0.8s var(--ease), filter 0.4s ease;
+  transition: transform 0.8s var(--ease);
 }
 
 .product-card:hover .product-media img {
-  transform: scale(1.04);
-  filter: none;
+  transform: scale(1.06);
 }
 
-/* Price ticket floating on the image */
+.product-media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(12, 27, 58, 0.3) 0%, transparent 30%, transparent 60%, rgba(12, 27, 58, 0.44) 100%);
+  pointer-events: none;
+}
+
+/* Price badge floating over the image */
 .product-price-pill {
   position: absolute;
-  left: 10px;
-  bottom: 10px;
+  left: 12px;
+  bottom: 12px;
   z-index: 2;
-  padding: 6px 10px;
-  border-radius: 3px;
-  background: #fbf8f2;
-  color: #12131a;
-  border: 1.5px solid #12131a;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.01em;
+  padding: 7px 14px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.95);
+  color: #0c1b3a;
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   line-height: 1.2;
-  box-shadow: 2px 2px 0 #12131a;
+  box-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.55);
   pointer-events: none;
 }
 
@@ -71,39 +77,37 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 16px 6px 6px;
+  padding: 16px 10px 8px;
   flex: 1;
 }
 
 .product-title {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 1.5rem;
-  line-height: 1.04;
+  font-size: 1.06rem;
+  font-weight: 700;
+  line-height: 1.3;
   letter-spacing: -0.01em;
-  color: var(--heading);
 }
 
 .product-title button {
   text-align: left;
   font: inherit;
-  color: inherit;
+  color: var(--heading);
   transition: color var(--t-fast);
 }
 
 .product-title button:hover {
-  color: var(--brand);
+  color: var(--brand-strong);
 }
 
 .product-desc {
   color: var(--text-soft);
-  font-size: 0.86rem;
+  font-size: 0.87rem;
   line-height: 1.6;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  min-height: 2.75em;
+  min-height: 2.8em;
   white-space: pre-line;
 }
 
@@ -113,7 +117,6 @@
   gap: 8px;
   margin-top: auto;
   padding-top: 12px;
-  border-top: 1px solid var(--line);
 }
 
 .add-cart-btn {
@@ -122,59 +125,53 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 42px;
-  padding: 0 14px;
-  border-radius: var(--r-sm);
-  border: 1.5px solid var(--brand);
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: 0.66rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: var(--r-pill);
+  font-weight: 800;
+  font-size: 0.86rem;
   white-space: nowrap;
   color: #ffffff;
-  background: var(--brand);
-  box-shadow: 3px 3px 0 var(--offset);
-  transition: transform var(--t-fast), box-shadow var(--t-fast), background var(--t-fast);
+  background: linear-gradient(135deg, var(--brand) 0%, #4f9dff 100%);
+  box-shadow: 0 12px 24px -12px rgba(31, 107, 255, 0.85);
+  transition: transform var(--t-fast), box-shadow var(--t-fast), filter var(--t-fast);
 }
 
 .add-cart-btn:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 5px 5px 0 var(--offset);
-  background: var(--brand-strong);
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow: 0 16px 28px -12px rgba(31, 107, 255, 0.9);
 }
 
 .add-cart-btn:active {
-  transform: translate(1px, 1px);
-  box-shadow: none;
+  transform: scale(0.96);
 }
 
 .product-ask {
-  width: 42px;
-  height: 42px;
-  border-radius: var(--r-sm);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   color: var(--heading);
-  background: transparent;
-  border: 1.5px solid var(--line-strong);
-  transition: transform var(--t-fast), background var(--t-fast), color var(--t-fast), box-shadow var(--t-fast);
+  background: var(--surface-2);
+  border: 1.5px solid var(--line);
+  transition: transform var(--t-fast), background var(--t-fast), color var(--t-fast), border-color var(--t-fast);
 }
 
 .product-ask:hover {
-  background: var(--heading);
-  color: var(--surface);
-  transform: translate(-2px, -2px);
-  box-shadow: 3px 3px 0 var(--brand);
+  color: var(--brand-strong);
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  transform: translateY(-2px);
 }
 
 .product-stepper {
   flex: 1;
-  height: 42px;
-  padding: 3px;
-  box-shadow: 3px 3px 0 var(--offset);
+  height: 44px;
+  padding: 4px;
 }
 
 .product-stepper .qty-btn {
@@ -188,14 +185,11 @@
 
 @media (max-width: 380px) {
   .product-card {
-    padding: 9px;
+    padding: 8px;
+    border-radius: 24px;
   }
 
   .product-body {
-    padding: 14px 5px 4px;
-  }
-
-  .product-title {
-    font-size: 1.35rem;
+    padding: 14px 8px 6px;
   }
 }

@@ -4,7 +4,7 @@ import { useCart } from '../context/CartContext';
 import { useFavorites } from '../context/FavoritesContext';
 import { useSettings } from '../context/SettingsContext';
 import {
-  ShoppingCart, Menu, X, Search, Sun, Moon, Heart, ArrowRight, ArrowUpRight, MessageCircle,
+  ShoppingCart, Menu, X, Search, Sun, Moon, Heart, ArrowRight, MessageCircle,
   House, Sparkles, ShoppingBag, Phone,
 } from 'lucide-react';
 import Logo from './Logo';
@@ -182,11 +182,6 @@ const Navbar = () => {
             >
               {darkMode ? <Sun size={18} /> : <Moon size={18} />}
             </button>
-
-            <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="nav-cta">
-              Book now
-              <ArrowUpRight size={14} />
-            </a>
           </div>
 
           {/* Mobile actions: cart + menu */}
