@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Sparkles, Shield, Award, Smile, CheckCircle, ArrowRight, Leaf,
-  MessageCircle, ShoppingBag, ShieldCheck, ChevronLeft, ChevronRight, SprayCan,
+  MessageCircle, ShoppingBag, ShieldCheck, ChevronLeft, ChevronRight,
 } from 'lucide-react';
 import Services from './Services';
 import Products from './Products';
@@ -237,23 +237,10 @@ const Home = () => {
         </section>
       )}
 
-      {/* 5. CTA band — spray mist, then a squeegee wipes the panel clean */}
+      {/* 5. CTA band */}
       <section className="home-cta">
         <div className="container">
           <div className="cta-panel">
-            <div className="cta-clean" aria-hidden="true">
-              <div className="cta-fog" />
-              <div className="cta-spray">
-                <i /><i /><i /><i /><i /><i />
-              </div>
-              <div className="cta-squeegee">
-                <span className="cta-squeegee-head">
-                  <SprayCan size={15} />
-                </span>
-                <span className="cta-squeegee-bar" />
-              </div>
-            </div>
-
             <div className="cta-copy">
               <span className="cta-eyebrow">Ready when you are</span>
               <h2>Let&rsquo;s make your space <span>shine.</span></h2>

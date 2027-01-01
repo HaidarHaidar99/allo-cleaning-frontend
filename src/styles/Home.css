@@ -538,10 +538,6 @@
     radial-gradient(600px 300px at 86% 18%, rgba(106, 168, 255, 0.2), transparent 65%),
     linear-gradient(135deg, #ffffff 0%, #eef4ff 100%);
   box-shadow: 0 34px 70px -42px rgba(12, 27, 58, 0.3);
-  --cta-fog: rgba(12, 27, 58, 0.1);
-  --cta-fog-soft: rgba(12, 27, 58, 0.045);
-  --cta-wipe: var(--brand);
-  --cta-mist: rgba(31, 107, 255, 0.45);
 }
 
 body.dark-theme .cta-panel {
@@ -551,10 +547,6 @@ body.dark-theme .cta-panel {
     radial-gradient(600px 300px at 86% 18%, rgba(106, 168, 255, 0.32), transparent 65%),
     linear-gradient(135deg, #10244e 0%, #081430 100%);
   box-shadow: var(--shadow-lg);
-  --cta-fog: rgba(255, 255, 255, 0.16);
-  --cta-fog-soft: rgba(255, 255, 255, 0.05);
-  --cta-wipe: #ffffff;
-  --cta-mist: rgba(255, 255, 255, 0.7);
 }
 
 .cta-copy {
@@ -665,140 +657,6 @@ body.dark-theme .cta-btn-alt:hover {
   color: #ffffff;
 }
 
-/* --- animated spray + squeegee wipe (both loops share the same keyframe
-       stops and easing so the wipe edge follows the squeegee exactly) --- */
-
-.cta-clean {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.cta-fog {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 42%;
-  background: linear-gradient(180deg, var(--cta-fog) 0%, var(--cta-fog-soft) 100%);
-  animation: ctaFog 7s cubic-bezier(0.45, 0.05, 0.35, 1) infinite;
-  will-change: clip-path, opacity;
-}
-
-.cta-fog::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(115deg, transparent 0 26px, var(--cta-fog-soft) 26px 34px);
-  opacity: 0.9;
-}
-
-@keyframes ctaFog {
-  0% { clip-path: inset(0 0 0 0); opacity: 1; }
-  6% { clip-path: inset(0 0 0 0); opacity: 1; }
-  8% { clip-path: inset(0 0 0 0); opacity: 1; }
-  52% { clip-path: inset(0 0 0 100%); opacity: 1; }
-  53% { clip-path: inset(0 0 0 100%); opacity: 0; }
-  90% { clip-path: inset(0 0 0 100%); opacity: 0; }
-  91% { clip-path: inset(0 0 0 0); opacity: 0; }
-  96% { clip-path: inset(0 0 0 0); opacity: 0; }
-  100% { clip-path: inset(0 0 0 0); opacity: 1; }
-}
-
-/* The squeegee / cleaning-machine edge */
-.cta-squeegee {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 42%;
-  width: 0;
-  opacity: 0;
-  animation: ctaSqueegee 7s cubic-bezier(0.45, 0.05, 0.35, 1) infinite;
-  will-change: left, opacity;
-}
-
-@keyframes ctaSqueegee {
-  0% { left: 42%; opacity: 0; }
-  6% { left: 42%; opacity: 0.9; }
-  8% { left: 42%; opacity: 1; }
-  52% { left: 100%; opacity: 1; }
-  53% { left: 100%; opacity: 0; }
-  90% { left: 100%; opacity: 0; }
-  91% { left: 42%; opacity: 0; }
-  96% { left: 42%; opacity: 0; }
-  100% { left: 42%; opacity: 0; }
-}
-
-.cta-squeegee-bar {
-  position: absolute;
-  top: 8%;
-  bottom: 8%;
-  left: -3px;
-  width: 6px;
-  border-radius: var(--r-pill);
-  background: linear-gradient(180deg, transparent 0%, var(--cta-wipe) 14%, var(--cta-wipe) 86%, transparent 100%);
-  box-shadow: 0 0 24px 6px var(--cta-mist);
-  opacity: 0.9;
-}
-
-.cta-squeegee-head {
-  position: absolute;
-  top: 9%;
-  left: -16px;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--cta-wipe);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  box-shadow: 0 10px 22px -10px rgba(12, 27, 58, 0.45);
-  z-index: 2;
-}
-
-body.dark-theme .cta-squeegee-head {
-  background: #0f2147;
-  border-color: rgba(255, 255, 255, 0.22);
-}
-
-/* Spray mist puffs that appear just before the squeegee starts moving */
-.cta-spray {
-  position: absolute;
-  left: 40%;
-  top: 46%;
-  width: 0;
-  height: 0;
-}
-
-.cta-spray i {
-  position: absolute;
-  display: block;
-  border-radius: 50%;
-  background: var(--cta-mist);
-  opacity: 0;
-  filter: blur(0.4px);
-  animation: ctaSprayPuff 7s ease-out infinite;
-}
-
-.cta-spray i:nth-child(1) { width: 7px; height: 7px; left: -6px; top: -10px; --tx: 44px; --ty: -26px; }
-.cta-spray i:nth-child(2) { width: 5px; height: 5px; left: 2px; top: -4px; --tx: 68px; --ty: -8px; }
-.cta-spray i:nth-child(3) { width: 9px; height: 9px; left: -2px; top: 4px; --tx: 54px; --ty: 12px; }
-.cta-spray i:nth-child(4) { width: 4px; height: 4px; left: 6px; top: -12px; --tx: 84px; --ty: -20px; }
-.cta-spray i:nth-child(5) { width: 6px; height: 6px; left: 4px; top: 10px; --tx: 80px; --ty: 24px; }
-.cta-spray i:nth-child(6) { width: 5px; height: 5px; left: -8px; top: 14px; --tx: 34px; --ty: 8px; }
-
-@keyframes ctaSprayPuff {
-  0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
-  1.5% { opacity: 0; transform: translate(0, 0) scale(0.4); }
-  4% { opacity: 0.95; transform: translate(calc(var(--tx) * 0.35), calc(var(--ty) * 0.35)) scale(1); }
-  11% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.7); }
-  100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.7); }
-}
-
 @media (max-width: 960px) {
   .cta-panel {
     flex-direction: column;
@@ -808,11 +666,6 @@ body.dark-theme .cta-squeegee-head {
     border-radius: 30px;
   }
 
-  .cta-squeegee-head {
-    width: 28px;
-    height: 28px;
-    left: -14px;
-  }
 }
 
 @media (max-width: 480px) {
@@ -826,13 +679,6 @@ body.dark-theme .cta-squeegee-head {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .cta-fog,
-  .cta-squeegee,
-  .cta-spray {
-    display: none;
-  }
-}
 
 
 /* --------------------------------------------------------------------------
