@@ -8,10 +8,10 @@
   width: 100%;
   overflow: hidden;
   color: #3a2a00;
-  background: linear-gradient(90deg, #ffc83d 0%, #ffe08a 38%, #ffd66b 68%, #ffc83d 100%);
+  background: linear-gradient(90deg, #f6b73c 0%, #ffe1a6 38%, #f8c768 68%, #f6b73c 100%);
   border-top: 1px solid rgba(255, 255, 255, 0.35);
-  border-bottom: 1px solid rgba(12, 27, 58, 0.14);
-  box-shadow: 0 10px 30px -18px rgba(12, 27, 58, 0.5);
+  border-bottom: 1px solid rgba(51, 34, 28, 0.14);
+  box-shadow: 0 10px 30px -18px rgba(51, 34, 28, 0.5);
 }
 
 .offers-track {

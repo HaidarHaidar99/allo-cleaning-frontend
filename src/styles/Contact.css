@@ -52,7 +52,7 @@
 
 .contact-card:not(.is-static):hover {
   transform: translateX(4px);
-  border-color: rgba(31, 107, 255, 0.35);
+  border-color: rgba(224, 89, 58, 0.35);
   box-shadow: var(--shadow-sm);
 }
 
@@ -65,8 +65,8 @@
   justify-content: center;
   flex-shrink: 0;
   color: #ffffff;
-  background: linear-gradient(140deg, #6aa8ff 0%, #1f6bff 100%);
-  box-shadow: 0 10px 20px -10px rgba(31, 107, 255, 0.7);
+  background: linear-gradient(140deg, #ffa88c 0%, #e0593a 100%);
+  box-shadow: 0 10px 20px -10px rgba(224, 89, 58, 0.7);
 }
 
 .contact-card-icon.is-lime {
@@ -78,7 +78,7 @@
 .contact-card-icon.is-dark {
   color: var(--brand-bright);
   background: var(--deep);
-  box-shadow: 0 10px 22px -12px rgba(12, 27, 58, 0.8);
+  box-shadow: 0 10px 22px -12px rgba(51, 34, 28, 0.8);
 }
 
 .contact-card-text {
@@ -142,7 +142,7 @@
   width: 230px;
   height: 230px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(106, 168, 255, 0.24), transparent 70%);
+  background: radial-gradient(circle, rgba(255, 154, 124, 0.24), transparent 70%);
   pointer-events: none;
 }
 

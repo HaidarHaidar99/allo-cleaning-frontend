@@ -14,7 +14,7 @@
   width: 100%;
   background: var(--glass-bg);
   border-bottom: 1px solid var(--line);
-  box-shadow: 0 14px 34px -26px rgba(12, 27, 58, 0.5);
+  box-shadow: 0 14px 34px -26px rgba(51, 34, 28, 0.5);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   transition: background var(--t-med), border-color var(--t-med), box-shadow var(--t-med);
@@ -94,7 +94,7 @@ body.dark-theme .nav-link.is-active {
 .nav-search:focus-within {
   border-color: var(--brand);
   background: var(--surface);
-  box-shadow: 0 0 0 4px rgba(31, 107, 255, 0.14);
+  box-shadow: 0 0 0 4px rgba(224, 89, 58, 0.14);
   width: 300px;
 }
 
@@ -218,7 +218,7 @@ body.dark-theme .nav-link.is-active {
 
 .nav-icon-btn.is-bumping .nav-count {
   animation: badgePop 0.72s var(--ease);
-  box-shadow: 0 0 0 4px rgba(31, 107, 255, 0.22);
+  box-shadow: 0 0 0 4px rgba(224, 89, 58, 0.22);
 }
 
 @keyframes cartBump {
@@ -265,8 +265,8 @@ body.dark-theme .nav-link.is-active {
   justify-content: center;
   flex-shrink: 0;
   color: #ffffff;
-  background: linear-gradient(135deg, var(--brand) 0%, #4f9dff 100%);
-  box-shadow: 0 10px 20px -10px rgba(31, 107, 255, 0.85);
+  background: linear-gradient(135deg, var(--brand) 0%, #ef8162 100%);
+  box-shadow: 0 10px 20px -10px rgba(224, 89, 58, 0.85);
   transition: transform var(--t-fast), box-shadow var(--t-fast), background var(--t-fast), color var(--t-fast);
 }
 
@@ -291,7 +291,7 @@ body.dark-theme .nav-link.is-active {
   position: fixed;
   inset: 0;
   z-index: 1001;
-  background: rgba(8, 20, 48, 0.52);
+  background: rgba(34, 20, 15, 0.52);
   backdrop-filter: blur(5px);
   -webkit-backdrop-filter: blur(5px);
   pointer-events: auto;
@@ -358,7 +358,7 @@ body.dark-theme .nav-link.is-active {
 
 .drawer-search:focus-within {
   border-color: var(--brand);
-  box-shadow: 0 0 0 4px rgba(31, 107, 255, 0.14);
+  box-shadow: 0 0 0 4px rgba(224, 89, 58, 0.14);
 }
 
 .drawer-search input {
@@ -385,7 +385,7 @@ body.dark-theme .nav-link.is-active {
   justify-content: center;
   flex-shrink: 0;
   color: #ffffff;
-  background: linear-gradient(135deg, var(--brand) 0%, #4f9dff 100%);
+  background: linear-gradient(135deg, var(--brand) 0%, #ef8162 100%);
 }
 
 .drawer-links {
@@ -485,7 +485,7 @@ body.dark-theme .nav-link.is-active {
   .navbar-bar {
     background: var(--surface);
     border-bottom-color: var(--line);
-    box-shadow: 0 12px 26px -22px rgba(12, 27, 58, 0.55);
+    box-shadow: 0 12px 26px -22px rgba(51, 34, 28, 0.55);
   }
 
   .navbar-bar .brand-mark {

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Product card — "shop" variant of the catalog card with quantity stepper
+   Product card — soft rounded tile, category above the title, price inline
    ========================================================================== */
 
 .product-card {
@@ -18,17 +18,17 @@
 .product-card:hover {
   transform: translateY(-6px);
   box-shadow: var(--shadow-lg);
-  border-color: rgba(31, 107, 255, 0.32);
+  border-color: rgba(224, 89, 58, 0.3);
 }
 
 .product-card.is-in-cart {
-  border-color: rgba(31, 107, 255, 0.42);
-  box-shadow: 0 20px 44px -24px rgba(31, 107, 255, 0.55);
+  border-color: rgba(224, 89, 58, 0.42);
+  box-shadow: 0 20px 44px -24px rgba(224, 89, 58, 0.55);
 }
 
 .product-media {
   position: relative;
-  aspect-ratio: 4 / 3.1;
+  aspect-ratio: 4 / 3.2;
   border-radius: 20px;
   overflow: hidden;
   background: var(--bg-tint);
@@ -46,46 +46,60 @@
   transform: scale(1.06);
 }
 
-.product-media::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(12, 27, 58, 0.3) 0%, transparent 30%, transparent 60%, rgba(12, 27, 58, 0.44) 100%);
-  pointer-events: none;
+/* Soft floating heart on the photo */
+.product-card .fav-btn {
+  top: 10px;
+  right: 10px;
+  width: 38px;
+  height: 38px;
+  color: var(--heading);
+  background: rgba(255, 253, 250, 0.92);
+  border: none;
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
-/* Price badge floating over the image */
-.product-price-pill {
-  position: absolute;
-  left: 12px;
-  bottom: 12px;
-  z-index: 2;
-  padding: 7px 14px;
-  border-radius: var(--r-pill);
-  background: rgba(255, 255, 255, 0.95);
-  color: #0c1b3a;
-  font-family: var(--font-display);
-  font-size: 0.98rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-  box-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.55);
-  pointer-events: none;
+.product-card .fav-btn:hover {
+  transform: scale(1.08);
+  color: #ff5a3c;
+  background: #ffffff;
+}
+
+.product-card .fav-btn.is-active {
+  background: #ffffff;
+  color: #ff4d6d;
 }
 
 .product-body {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
   padding: 16px 10px 8px;
   flex: 1;
 }
 
+.product-cat {
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+
+.product-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .product-title {
-  font-size: 1.06rem;
+  font-size: 1.08rem;
   font-weight: 700;
   line-height: 1.3;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
+  min-width: 0;
 }
 
 .product-title button {
@@ -99,9 +113,19 @@
   color: var(--brand-strong);
 }
 
+.product-price {
+  flex-shrink: 0;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--heading);
+  white-space: nowrap;
+}
+
 .product-desc {
   color: var(--text-soft);
-  font-size: 0.87rem;
+  font-size: 0.88rem;
   line-height: 1.6;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -116,7 +140,7 @@
   align-items: center;
   gap: 8px;
   margin-top: auto;
-  padding-top: 12px;
+  padding-top: 14px;
 }
 
 .add-cart-btn {
@@ -126,21 +150,21 @@
   justify-content: center;
   gap: 8px;
   height: 44px;
-  padding: 0 18px;
+  padding: 0 16px;
   border-radius: var(--r-pill);
   font-weight: 800;
-  font-size: 0.86rem;
+  font-size: 0.88rem;
   white-space: nowrap;
   color: #ffffff;
-  background: linear-gradient(135deg, var(--brand) 0%, #4f9dff 100%);
-  box-shadow: 0 12px 24px -12px rgba(31, 107, 255, 0.85);
+  background: linear-gradient(135deg, var(--brand) 0%, #ef8162 100%);
+  box-shadow: 0 12px 24px -12px rgba(224, 89, 58, 0.85);
   transition: transform var(--t-fast), box-shadow var(--t-fast), filter var(--t-fast);
 }
 
 .add-cart-btn:hover {
   transform: translateY(-2px);
-  filter: brightness(1.06);
-  box-shadow: 0 16px 28px -12px rgba(31, 107, 255, 0.9);
+  filter: brightness(1.05);
+  box-shadow: 0 16px 28px -12px rgba(224, 89, 58, 0.9);
 }
 
 .add-cart-btn:active {
@@ -157,13 +181,12 @@
   flex-shrink: 0;
   color: var(--heading);
   background: var(--surface-2);
-  border: 1.5px solid var(--line);
-  transition: transform var(--t-fast), background var(--t-fast), color var(--t-fast), border-color var(--t-fast);
+  border: 1px solid var(--line);
+  transition: transform var(--t-fast), background var(--t-fast), color var(--t-fast);
 }
 
 .product-ask:hover {
   color: var(--brand-strong);
-  border-color: var(--brand);
   background: var(--brand-soft);
   transform: translateY(-2px);
 }

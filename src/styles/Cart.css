@@ -89,7 +89,7 @@ body.dark-theme .cart-title-count {
 }
 
 .cart-item:hover {
-  border-color: rgba(31, 107, 255, 0.3);
+  border-color: rgba(224, 89, 58, 0.3);
   box-shadow: var(--shadow-sm);
 }
 

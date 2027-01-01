@@ -53,7 +53,6 @@ const ProductCard = ({ product }) => {
               e.currentTarget.src = FALLBACK_IMAGE;
             }}
           />
-          <span className="item-chip">{product.category || 'Product'}</span>
           <button
             type="button"
             className={`fav-btn${favorited ? ' is-active' : ''}`}
@@ -67,15 +66,18 @@ const ProductCard = ({ product }) => {
           >
             <Heart size={17} fill={favorited ? 'currentColor' : 'none'} strokeWidth={2.2} />
           </button>
-          <span className="product-price-pill">
-            {hasPrice(product) ? formatPrice(product.price) : 'On request'}
-          </span>
         </div>
 
         <div className="product-body">
-          <h3 className="product-title">
-            <button type="button" onClick={openDetails}>{name}</button>
-          </h3>
+          <span className="product-cat">{product.category || 'Product'}</span>
+          <div className="product-head">
+            <h3 className="product-title">
+              <button type="button" onClick={openDetails}>{name}</button>
+            </h3>
+            <span className="product-price">
+              {hasPrice(product) ? formatPrice(product.price) : 'On request'}
+            </span>
+          </div>
           <p className="product-desc">{description}</p>
 
           <div className="product-foot">
