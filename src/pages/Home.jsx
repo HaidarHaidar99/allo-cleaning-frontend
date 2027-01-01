@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Sparkles, Shield, Award, Smile, CheckCircle, ArrowRight, Leaf,
-  MessageCircle, ShoppingBag, ShieldCheck, ChevronLeft, ChevronRight,
+  MessageCircle, ShoppingBag, ShieldCheck, ChevronLeft, ChevronRight, SprayCan,
 } from 'lucide-react';
 import Services from './Services';
 import Products from './Products';
@@ -237,28 +237,35 @@ const Home = () => {
         </section>
       )}
 
-      {/* 5. CTA band — sparkle & shine streaks (cleaning motif) */}
+      {/* 5. CTA band — spray mist, then a squeegee wipes the panel clean */}
       <section className="home-cta">
         <div className="container">
           <div className="cta-panel">
-            <div className="cta-shine" aria-hidden="true">
-              <Sparkles className="cta-spark cta-spark--1" size={30} />
-              <Sparkles className="cta-spark cta-spark--2" size={20} />
-              <Sparkles className="cta-spark cta-spark--3" size={46} />
-              <Sparkles className="cta-spark cta-spark--4" size={16} />
+            <div className="cta-clean" aria-hidden="true">
+              <div className="cta-fog" />
+              <div className="cta-spray">
+                <i /><i /><i /><i /><i /><i />
+              </div>
+              <div className="cta-squeegee">
+                <span className="cta-squeegee-head">
+                  <SprayCan size={15} />
+                </span>
+                <span className="cta-squeegee-bar" />
+              </div>
             </div>
+
             <div className="cta-copy">
               <span className="cta-eyebrow">Ready when you are</span>
               <h2>Let&rsquo;s make your space <span>shine.</span></h2>
               <p>Send us a message on WhatsApp and get a clear, no-obligation quote today.</p>
             </div>
             <div className="cta-actions">
-              <a href={bookingUrl} target="_blank" rel="noopener noreferrer" className="btn btn-light btn-lg">
+              <a href={bookingUrl} target="_blank" rel="noopener noreferrer" className="btn btn-lg cta-btn-main">
                 <MessageCircle size={18} />
                 Book on WhatsApp
               </a>
               {activePages.products && (
-                <a href="#products-section" className="btn btn-glass btn-lg" onClick={scrollTo('products-section')}>
+                <a href="#products-section" className="btn btn-lg cta-btn-alt" onClick={scrollTo('products-section')}>
                   Browse products
                 </a>
               )}

@@ -1042,11 +1042,21 @@ body.dark-theme .alert-error {
   color: var(--brand);
 }
 
+/* Inside the footer: dark text on the white card in light mode, white text on
+   the navy card in dark mode */
 .brand-logo.is-light .brand-word-main {
-  color: #ffffff;
+  color: var(--heading);
 }
 
 .brand-logo.is-light .brand-word-sub {
+  color: var(--brand);
+}
+
+body.dark-theme .brand-logo.is-light .brand-word-main {
+  color: #ffffff;
+}
+
+body.dark-theme .brand-logo.is-light .brand-word-sub {
   color: var(--brand-bright);
 }
 
@@ -1059,7 +1069,7 @@ body.dark-theme .alert-error {
   object-fit: contain;
 }
 
-.brand-logo.is-light.has-image {
+body.dark-theme .brand-logo.is-light.has-image {
   padding: 6px 10px;
   border-radius: 12px;
   background: #ffffff;
